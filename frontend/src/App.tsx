@@ -185,10 +185,12 @@ export function App() {
           onRemoveGate={() => setGate(null)}
         />
         <CostEstimatorPanel
+          result={result}
           config={costConfig}
           estimate={costEstimate}
+          gate={gate}
           lengthUnit={lengthUnit}
-          hasGate={gate !== null}
+          areaUnit={areaUnit}
           onSelectPreset={handleSelectPreset}
           onUpdateConfig={handleUpdateCostConfig}
         />

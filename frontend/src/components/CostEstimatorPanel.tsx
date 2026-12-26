@@ -1,3 +1,4 @@
+import type { FenceResult, GatePlacement } from '../types/fence';
 import {
   FENCE_PRESETS,
   SLOPE_ALLOWANCES,
@@ -6,13 +7,16 @@ import {
   type FencePresetId,
   type SlopePresetId,
 } from '../utils/costCalculator';
-import { formatLength, type LengthUnit } from '../utils/units';
+import { buildWhatsAppText, openPrintPdfReport } from '../utils/reportShare';
+import { formatLength, type AreaUnit, type LengthUnit } from '../utils/units';
 
 interface CostEstimatorPanelProps {
+  result: FenceResult | null;
   config: CostConfig;
   estimate: CostEstimate | null;
+  gate: GatePlacement | null;
   lengthUnit: LengthUnit;
-  hasGate: boolean;
+  areaUnit: AreaUnit;
   onSelectPreset: (presetId: FencePresetId) => void;
   onUpdateConfig: (patch: Partial<CostConfig>) => void;
 }
@@ -22,13 +26,16 @@ function formatRupees(amount: number): string {
 }
 
 export function CostEstimatorPanel({
+  result,
   config,
   estimate,
+  gate,
   lengthUnit,
-  hasGate,
+  areaUnit,
   onSelectPreset,
   onUpdateConfig,
 }: CostEstimatorPanelProps) {
+  const hasGate = gate !== null;
   return (
     <section className="panel-section" aria-label="Material and cost estimator">
       <h2 className="section-heading">Materials &amp; cost</h2>
@@ -245,6 +252,45 @@ export function CostEstimatorPanel({
               </tbody>
             </table>
           </details>
+          {estimate && result && result.status === 'ok' && (
+            <div className="button-row" style={{ marginTop: 12 }}>
+              <a
+                className="btn btn-primary"
+                style={{ textDecoration: 'none', flex: '1 1 140px' }}
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  buildWhatsAppText({
+                    result,
+                    estimate,
+                    config,
+                    gate,
+                    lengthUnit,
+                    areaUnit,
+                  }),
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Send on WhatsApp
+              </a>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ flex: '1 1 140px' }}
+                onClick={() =>
+                  openPrintPdfReport({
+                    result,
+                    estimate,
+                    config,
+                    gate,
+                    lengthUnit,
+                    areaUnit,
+                  })
+                }
+              >
+                Get PDF report
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>
