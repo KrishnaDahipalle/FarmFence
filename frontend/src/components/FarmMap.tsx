@@ -16,10 +16,21 @@ interface FarmMapProps {
   focusTarget: FocusTarget | null;
   mapTapEnabled: boolean;
   onMapTap: (point: LatLng) => void;
+  onMovePoint: (index: number, nextPos: LatLng) => void;
+  onDeletePoint: (index: number) => void;
 }
 
 const DEFAULT_CENTER: [number, number] = [17.385, 78.4867];
 const DEFAULT_ZOOM = 16;
+
+function createPointIcon(index: number): L.DivIcon {
+  return L.divIcon({
+    className: 'farm-point-pin',
+    html: `<span>${index + 1}</span>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+  });
+}
 
 export function FarmMap({
   points,
@@ -27,6 +38,8 @@ export function FarmMap({
   focusTarget,
   mapTapEnabled,
   onMapTap,
+  onMovePoint,
+  onDeletePoint,
 }: FarmMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -34,9 +47,14 @@ export function FarmMap({
   const fenceLayerRef = useRef<L.LayerGroup | null>(null);
   const focusLayerRef = useRef<L.LayerGroup | null>(null);
   const onMapTapRef = useRef(onMapTap);
+  const onMovePointRef = useRef(onMovePoint);
+  const onDeletePointRef = useRef(onDeletePoint);
   const mapTapEnabledRef = useRef(mapTapEnabled);
+  const prevCountRef = useRef(0);
 
   onMapTapRef.current = onMapTap;
+  onMovePointRef.current = onMovePoint;
+  onDeletePointRef.current = onDeletePoint;
   mapTapEnabledRef.current = mapTapEnabled;
 
   useEffect(() => {
@@ -116,23 +134,53 @@ export function FarmMap({
     }
 
     points.forEach((p, idx) => {
-      L.circleMarker([p.lat, p.lng], {
-        radius: 5,
-        color: '#ffffff',
-        weight: 2,
-        fillColor: '#1e5631',
-        fillOpacity: 1,
-      })
-        .bindTooltip(`Point ${idx + 1}: ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`)
-        .addTo(pointsLayer);
+      const marker = L.marker([p.lat, p.lng], {
+        draggable: true,
+        icon: createPointIcon(idx),
+      }).addTo(pointsLayer);
+
+      marker.on('dragend', () => {
+        const pos = marker.getLatLng();
+        onMovePointRef.current(idx, {
+          lat: Number(pos.lat.toFixed(6)),
+          lng: Number(pos.lng.toFixed(6)),
+        });
+      });
+
+      const popupEl = document.createElement('div');
+      popupEl.className = 'pin-popup';
+
+      const coordsEl = document.createElement('div');
+      coordsEl.className = 'pin-popup-coords';
+      coordsEl.textContent = `Point ${idx + 1}: ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;
+      popupEl.appendChild(coordsEl);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'pin-popup-delete';
+      delBtn.textContent = 'Delete point';
+      delBtn.addEventListener('click', () => {
+        map.closePopup();
+        onDeletePointRef.current(idx);
+      });
+      popupEl.appendChild(delBtn);
+
+      marker.bindPopup(popupEl);
     });
 
-    if (points.length > 0) {
+    if (points.length > 0 && prevCountRef.current === 0) {
+      const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [48, 48], maxZoom: 18 });
+      }
+    } else if (points.length > prevCountRef.current + 1) {
+      // Fit bounds when loading multiple points at once (e.g. sample farm, CSV, pasted list).
       const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
       if (bounds.isValid()) {
         map.fitBounds(bounds, { padding: [48, 48], maxZoom: 18 });
       }
     }
+    prevCountRef.current = points.length;
   }, [points, corners]);
 
   useEffect(() => {

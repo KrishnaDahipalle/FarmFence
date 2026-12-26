@@ -7,16 +7,26 @@ type InputMode = 'map' | 'text' | 'csv';
 interface PointInputPanelProps {
   pointCount: number;
   mapTapEnabled: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
   onSetMapTapEnabled: (enabled: boolean) => void;
   onAddPoints: (newPoints: LatLng[]) => void;
+  onLoadSample: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
   onClearPoints: () => void;
 }
 
 export function PointInputPanel({
   pointCount,
   mapTapEnabled,
+  canUndo,
+  canRedo,
   onSetMapTapEnabled,
   onAddPoints,
+  onLoadSample,
+  onUndo,
+  onRedo,
   onClearPoints,
 }: PointInputPanelProps) {
   const [mode, setMode] = useState<InputMode>('map');
@@ -91,8 +101,8 @@ export function PointInputPanel({
       {mode === 'map' && (
         <div>
           <p className="helper-text">
-            Tap anywhere on the satellite map to mark a corner. Mark at least 3 corners to see
-            the fence.
+            Tap anywhere on the satellite map to mark a corner. Drag a pin to move it, or tap a
+            pin to delete it.
           </p>
           <div className="button-row">
             <button
@@ -102,13 +112,8 @@ export function PointInputPanel({
             >
               {mapTapEnabled ? 'Pause map tap' : 'Mark a corner'}
             </button>
-            <button
-              type="button"
-              className="btn btn-danger"
-              disabled={pointCount === 0}
-              onClick={onClearPoints}
-            >
-              Clear points
+            <button type="button" className="btn btn-primary" onClick={onLoadSample}>
+              Load sample farm
             </button>
           </div>
         </div>
@@ -130,14 +135,6 @@ export function PointInputPanel({
             <button type="button" className="btn btn-primary" onClick={handleAddText}>
               Add coordinates
             </button>
-            <button
-              type="button"
-              className="btn btn-danger"
-              disabled={pointCount === 0}
-              onClick={onClearPoints}
-            >
-              Clear points
-            </button>
           </div>
         </div>
       )}
@@ -157,17 +154,26 @@ export function PointInputPanel({
                 onChange={handleCsvUpload}
               />
             </label>
-            <button
-              type="button"
-              className="btn btn-danger"
-              disabled={pointCount === 0}
-              onClick={onClearPoints}
-            >
-              Clear points
-            </button>
           </div>
         </div>
       )}
+
+      <div className="button-row" style={{ marginTop: 10 }}>
+        <button type="button" className="btn btn-secondary" disabled={!canUndo} onClick={onUndo}>
+          Undo
+        </button>
+        <button type="button" className="btn btn-secondary" disabled={!canRedo} onClick={onRedo}>
+          Redo
+        </button>
+        <button
+          type="button"
+          className="btn btn-danger"
+          disabled={pointCount === 0}
+          onClick={onClearPoints}
+        >
+          Clear points
+        </button>
+      </div>
 
       {parseErrors.length > 0 && (
         <div className="status-box error" role="alert" style={{ marginTop: 10, marginBottom: 0 }}>

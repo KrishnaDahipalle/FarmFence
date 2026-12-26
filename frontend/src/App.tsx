@@ -4,10 +4,23 @@ import { FarmMap, type FocusTarget } from './components/FarmMap';
 import { PointInputPanel } from './components/PointInputPanel';
 import { ResultPanel } from './components/ResultPanel';
 import { SearchLocationBar } from './components/SearchLocationBar';
+import { usePointHistory } from './hooks/usePointHistory';
 import type { FenceResult, LatLng } from './types/fence';
+import { SAMPLE_FARM_POINTS } from './utils/sampleFarm';
 
 export function App() {
-  const [points, setPoints] = useState<LatLng[]>([]);
+  const {
+    points,
+    canUndo,
+    canRedo,
+    addPoints,
+    replacePoints,
+    movePoint,
+    deletePoint,
+    clearPoints,
+    undo,
+    redo,
+  } = usePointHistory();
   const [mapTapEnabled, setMapTapEnabled] = useState(true);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
   const [result, setResult] = useState<FenceResult | null>(null);
@@ -43,15 +56,11 @@ export function App() {
   }, [points]);
 
   const handleMapTap = (pt: LatLng) => {
-    setPoints((prev) => [...prev, pt]);
+    addPoints([pt]);
   };
 
-  const handleAddPoints = (newPoints: LatLng[]) => {
-    setPoints((prev) => [...prev, ...newPoints]);
-  };
-
-  const handleClearPoints = () => {
-    setPoints([]);
+  const handleLoadSample = () => {
+    replacePoints(SAMPLE_FARM_POINTS);
   };
 
   const handleSelectLocation = (loc: { lat: number; lng: number; label: string }) => {
@@ -73,6 +82,8 @@ export function App() {
         focusTarget={focusTarget}
         mapTapEnabled={mapTapEnabled}
         onMapTap={handleMapTap}
+        onMovePoint={movePoint}
+        onDeletePoint={deletePoint}
       />
       <aside className="side-sheet" aria-label="FarmFence planner controls">
         <header className="sheet-header">
@@ -83,9 +94,14 @@ export function App() {
         <PointInputPanel
           pointCount={points.length}
           mapTapEnabled={mapTapEnabled}
+          canUndo={canUndo}
+          canRedo={canRedo}
           onSetMapTapEnabled={setMapTapEnabled}
-          onAddPoints={handleAddPoints}
-          onClearPoints={handleClearPoints}
+          onAddPoints={addPoints}
+          onLoadSample={handleLoadSample}
+          onUndo={undo}
+          onRedo={redo}
+          onClearPoints={clearPoints}
         />
         <ResultPanel result={result} computing={computing} error={error} />
       </aside>
