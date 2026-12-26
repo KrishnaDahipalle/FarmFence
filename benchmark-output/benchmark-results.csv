@@ -1,0 +1,21 @@
+layout,size,algorithm,status,median_time_ms,orientation_calls,hull_size,peak_memory_mb,corners_match
+square,1000,jarvis,ok,1.158,22977,23,54.77,yes
+square,1000,monotone,ok,0.813,3968,23,69.03,yes
+square,10000,jarvis,ok,6.622,269973,27,63.44,yes
+square,10000,monotone,ok,10.481,39965,27,70.2,yes
+square,50000,jarvis,ok,56.657,1649967,33,108.13,yes
+square,50000,monotone,ok,96.419,199955,33,122.09,yes
+square,100000,jarvis,ok,142.36,2899971,29,185.19,yes
+square,100000,monotone,ok,217.747,399958,29,205.78,yes
+square,500000,jarvis,ok,531.127,16999966,34,659.55,yes
+square,500000,monotone,ok,996.194,1999959,34,585.64,yes
+circle,1000,jarvis,ok,7.776,998000,1000,55.21,yes
+circle,1000,monotone,ok,0.715,2992,1000,55.45,yes
+circle,10000,jarvis,ok,656.947,99980000,10000,70.2,yes
+circle,10000,monotone,ok,8.967,29992,10000,72.41,yes
+circle,50000,jarvis,ok,31154.121,2499900000,50000,91.63,yes
+circle,50000,monotone,ok,38.167,149992,50000,133.09,yes
+circle,100000,jarvis,skipped,,,,,n/a (jarvis skipped)
+circle,100000,monotone,ok,81.621,299992,100000,192.07,n/a (jarvis skipped)
+circle,500000,jarvis,skipped,,,,,n/a (jarvis skipped)
+circle,500000,monotone,ok,445.383,1499992,500000,744.7,n/a (jarvis skipped)

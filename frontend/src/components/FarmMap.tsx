@@ -1,0 +1,169 @@
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import type { LatLng } from '../types/fence';
+
+export interface FocusTarget {
+  lat: number;
+  lng: number;
+  label: string;
+  key: number;
+}
+
+interface FarmMapProps {
+  points: LatLng[];
+  corners: LatLng[];
+  focusTarget: FocusTarget | null;
+  mapTapEnabled: boolean;
+  onMapTap: (point: LatLng) => void;
+}
+
+const DEFAULT_CENTER: [number, number] = [17.385, 78.4867];
+const DEFAULT_ZOOM = 16;
+
+export function FarmMap({
+  points,
+  corners,
+  focusTarget,
+  mapTapEnabled,
+  onMapTap,
+}: FarmMapProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const pointsLayerRef = useRef<L.LayerGroup | null>(null);
+  const fenceLayerRef = useRef<L.LayerGroup | null>(null);
+  const focusLayerRef = useRef<L.LayerGroup | null>(null);
+  const onMapTapRef = useRef(onMapTap);
+  const mapTapEnabledRef = useRef(mapTapEnabled);
+
+  onMapTapRef.current = onMapTap;
+  mapTapEnabledRef.current = mapTapEnabled;
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: DEFAULT_CENTER,
+      zoom: DEFAULT_ZOOM,
+      zoomControl: true,
+    });
+
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution:
+          'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+        maxZoom: 20,
+      },
+    ).addTo(map);
+
+    const fenceLayer = L.layerGroup().addTo(map);
+    const pointsLayer = L.layerGroup().addTo(map);
+    const focusLayer = L.layerGroup().addTo(map);
+
+    map.on('click', (e: L.LeafletMouseEvent) => {
+      if (!mapTapEnabledRef.current) return;
+      onMapTapRef.current({
+        lat: Number(e.latlng.lat.toFixed(6)),
+        lng: Number(e.latlng.lng.toFixed(6)),
+      });
+    });
+
+    mapRef.current = map;
+    fenceLayerRef.current = fenceLayer;
+    pointsLayerRef.current = pointsLayer;
+    focusLayerRef.current = focusLayer;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      fenceLayerRef.current = null;
+      pointsLayerRef.current = null;
+      focusLayerRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const pointsLayer = pointsLayerRef.current;
+    const fenceLayer = fenceLayerRef.current;
+    if (!map || !pointsLayer || !fenceLayer) return;
+
+    pointsLayer.clearLayers();
+    fenceLayer.clearLayers();
+
+    if (corners.length >= 3) {
+      const latLngs = corners.map((c) => [c.lat, c.lng] as [number, number]);
+      L.polygon(latLngs, {
+        color: '#ffd400',
+        weight: 4,
+        opacity: 1,
+        fillColor: '#ffd400',
+        fillOpacity: 0.16,
+      }).addTo(fenceLayer);
+
+      corners.forEach((c, idx) => {
+        L.circleMarker([c.lat, c.lng], {
+          radius: 7,
+          color: '#1e1b16',
+          weight: 2,
+          fillColor: '#ffd400',
+          fillOpacity: 1,
+        })
+          .bindTooltip(`Corner ${idx + 1}`, { direction: 'top' })
+          .addTo(fenceLayer);
+      });
+    }
+
+    points.forEach((p, idx) => {
+      L.circleMarker([p.lat, p.lng], {
+        radius: 5,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#1e5631',
+        fillOpacity: 1,
+      })
+        .bindTooltip(`Point ${idx + 1}: ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`)
+        .addTo(pointsLayer);
+    });
+
+    if (points.length > 0) {
+      const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [48, 48], maxZoom: 18 });
+      }
+    }
+  }, [points, corners]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const focusLayer = focusLayerRef.current;
+    if (!map || !focusLayer) return;
+
+    focusLayer.clearLayers();
+    if (!focusTarget) return;
+
+    L.circleMarker([focusTarget.lat, focusTarget.lng], {
+      radius: 8,
+      color: '#1e1b16',
+      weight: 2.5,
+      fillColor: '#ffffff',
+      fillOpacity: 0.9,
+    })
+      .bindTooltip(focusTarget.label, { direction: 'top' })
+      .addTo(focusLayer);
+
+    map.setView([focusTarget.lat, focusTarget.lng], 16, { animate: true });
+  }, [focusTarget]);
+
+  return (
+    <div className="map-area">
+      <div className="map-banner">
+        {mapTapEnabled
+          ? 'Tap the satellite map to mark a corner'
+          : 'Map tap paused — switch to Map Tap to mark corners'}
+      </div>
+      <div ref={containerRef} className="map-container" aria-label="Satellite farm map" />
+    </div>
+  );
+}
