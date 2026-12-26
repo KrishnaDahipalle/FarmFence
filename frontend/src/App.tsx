@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 import { calculateFence } from './api/fenceApi';
+import { CostEstimatorPanel } from './components/CostEstimatorPanel';
 import { FarmMap, type FocusTarget } from './components/FarmMap';
 import { PointInputPanel } from './components/PointInputPanel';
 import { ResultPanel } from './components/ResultPanel';
 import { SearchLocationBar } from './components/SearchLocationBar';
 import { usePointHistory } from './hooks/usePointHistory';
 import type { FenceResult, GatePlacement, LatLng } from './types/fence';
+import {
+  calculateCostEstimate,
+  createDefaultCostConfig,
+  type CostConfig,
+  type FencePresetId,
+} from './utils/costCalculator';
 import { SAMPLE_FARM_POINTS } from './utils/sampleFarm';
 import type { AreaUnit, LengthUnit } from './utils/units';
 
@@ -27,6 +34,7 @@ export function App() {
   const [lengthUnit, setLengthUnit] = useState<LengthUnit>('m');
   const [areaUnit, setAreaUnit] = useState<AreaUnit>('ac_g');
   const [gate, setGate] = useState<GatePlacement | null>(null);
+  const [costConfig, setCostConfig] = useState<CostConfig>(() => createDefaultCostConfig('barbed_5'));
   const [result, setResult] = useState<FenceResult | null>(null);
   const [computing, setComputing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +94,17 @@ export function App() {
     }));
   };
 
+  const handleSelectPreset = (presetId: FencePresetId) => {
+    setCostConfig(createDefaultCostConfig(presetId));
+  };
+
+  const handleUpdateCostConfig = (patch: Partial<CostConfig>) => {
+    setCostConfig((prev) => ({ ...prev, ...patch }));
+  };
+
   const corners = result?.status === 'ok' ? result.cornersLatLng : [];
+  const costEstimate =
+    result?.status === 'ok' ? calculateCostEstimate(result.corners2D, gate, costConfig) : null;
 
   return (
     <div className="app-shell">
@@ -132,6 +150,14 @@ export function App() {
             setGate((prev) => (prev ? { ...prev, widthMeters } : prev))
           }
           onRemoveGate={() => setGate(null)}
+        />
+        <CostEstimatorPanel
+          config={costConfig}
+          estimate={costEstimate}
+          lengthUnit={lengthUnit}
+          hasGate={gate !== null}
+          onSelectPreset={handleSelectPreset}
+          onUpdateConfig={handleUpdateCostConfig}
         />
       </aside>
     </div>
