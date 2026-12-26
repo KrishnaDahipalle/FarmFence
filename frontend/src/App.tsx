@@ -4,6 +4,7 @@ import { CostEstimatorPanel } from './components/CostEstimatorPanel';
 import { FarmMap, type FocusTarget } from './components/FarmMap';
 import { PointInputPanel } from './components/PointInputPanel';
 import { ResultPanel } from './components/ResultPanel';
+import { SavedFarmsPanel } from './components/SavedFarmsPanel';
 import { SearchLocationBar } from './components/SearchLocationBar';
 import { usePointHistory } from './hooks/usePointHistory';
 import type { FenceResult, GatePlacement, LatLng } from './types/fence';
@@ -14,6 +15,7 @@ import {
   type FencePresetId,
 } from './utils/costCalculator';
 import { SAMPLE_FARM_POINTS } from './utils/sampleFarm';
+import { loadSavedFarms, saveFarmList, type SavedFarm } from './utils/savedFarms';
 import type { AreaUnit, LengthUnit } from './utils/units';
 
 export function App() {
@@ -35,6 +37,7 @@ export function App() {
   const [areaUnit, setAreaUnit] = useState<AreaUnit>('ac_g');
   const [gate, setGate] = useState<GatePlacement | null>(null);
   const [costConfig, setCostConfig] = useState<CostConfig>(() => createDefaultCostConfig('barbed_5'));
+  const [savedFarms, setSavedFarms] = useState<SavedFarm[]>(() => loadSavedFarms());
   const [result, setResult] = useState<FenceResult | null>(null);
   const [computing, setComputing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,6 +105,36 @@ export function App() {
     setCostConfig((prev) => ({ ...prev, ...patch }));
   };
 
+  const handleSaveFarm = (name: string) => {
+    const entry: SavedFarm = {
+      id: `${Date.now()}`,
+      name,
+      savedAt: new Date().toISOString(),
+      points,
+      gate,
+      costConfig,
+      lengthUnit,
+      areaUnit,
+    };
+    const next = [entry, ...savedFarms];
+    setSavedFarms(next);
+    saveFarmList(next);
+  };
+
+  const handleLoadFarm = (farm: SavedFarm) => {
+    replacePoints(farm.points);
+    setGate(farm.gate);
+    setCostConfig(farm.costConfig);
+    setLengthUnit(farm.lengthUnit);
+    setAreaUnit(farm.areaUnit);
+  };
+
+  const handleDeleteFarm = (id: string) => {
+    const next = savedFarms.filter((f) => f.id !== id);
+    setSavedFarms(next);
+    saveFarmList(next);
+  };
+
   const corners = result?.status === 'ok' ? result.cornersLatLng : [];
   const costEstimate =
     result?.status === 'ok' ? calculateCostEstimate(result.corners2D, gate, costConfig) : null;
@@ -158,6 +191,15 @@ export function App() {
           hasGate={gate !== null}
           onSelectPreset={handleSelectPreset}
           onUpdateConfig={handleUpdateCostConfig}
+        />
+        <SavedFarmsPanel
+          points={points}
+          corners={corners}
+          savedFarms={savedFarms}
+          onSaveFarm={handleSaveFarm}
+          onLoadFarm={handleLoadFarm}
+          onDeleteFarm={handleDeleteFarm}
+          onImportPoints={addPoints}
         />
       </aside>
     </div>
