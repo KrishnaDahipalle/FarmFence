@@ -5,8 +5,9 @@ import { PointInputPanel } from './components/PointInputPanel';
 import { ResultPanel } from './components/ResultPanel';
 import { SearchLocationBar } from './components/SearchLocationBar';
 import { usePointHistory } from './hooks/usePointHistory';
-import type { FenceResult, LatLng } from './types/fence';
+import type { FenceResult, GatePlacement, LatLng } from './types/fence';
 import { SAMPLE_FARM_POINTS } from './utils/sampleFarm';
+import type { AreaUnit, LengthUnit } from './utils/units';
 
 export function App() {
   const {
@@ -23,6 +24,9 @@ export function App() {
   } = usePointHistory();
   const [mapTapEnabled, setMapTapEnabled] = useState(true);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
+  const [lengthUnit, setLengthUnit] = useState<LengthUnit>('m');
+  const [areaUnit, setAreaUnit] = useState<AreaUnit>('ac_g');
+  const [gate, setGate] = useState<GatePlacement | null>(null);
   const [result, setResult] = useState<FenceResult | null>(null);
   const [computing, setComputing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +46,9 @@ export function App() {
     calculateFence(points, controller.signal)
       .then((data) => {
         setResult(data);
+        setGate((prev) =>
+          prev && data.status === 'ok' && prev.edgeIndex < data.cornersLatLng.length ? prev : null,
+        );
         setComputing(false);
       })
       .catch((err: unknown) => {
@@ -72,6 +79,13 @@ export function App() {
     });
   };
 
+  const handleSelectGateEdge = (edgeIndex: number) => {
+    setGate((prev) => ({
+      edgeIndex,
+      widthMeters: prev?.widthMeters ?? 3.5,
+    }));
+  };
+
   const corners = result?.status === 'ok' ? result.cornersLatLng : [];
 
   return (
@@ -79,11 +93,13 @@ export function App() {
       <FarmMap
         points={points}
         corners={corners}
+        gate={gate}
         focusTarget={focusTarget}
         mapTapEnabled={mapTapEnabled}
         onMapTap={handleMapTap}
         onMovePoint={movePoint}
         onDeletePoint={deletePoint}
+        onSelectGateEdge={handleSelectGateEdge}
       />
       <aside className="side-sheet" aria-label="FarmFence planner controls">
         <header className="sheet-header">
@@ -103,7 +119,20 @@ export function App() {
           onRedo={redo}
           onClearPoints={clearPoints}
         />
-        <ResultPanel result={result} computing={computing} error={error} />
+        <ResultPanel
+          result={result}
+          computing={computing}
+          error={error}
+          lengthUnit={lengthUnit}
+          areaUnit={areaUnit}
+          gate={gate}
+          onChangeLengthUnit={setLengthUnit}
+          onChangeAreaUnit={setAreaUnit}
+          onChangeGateWidth={(widthMeters) =>
+            setGate((prev) => (prev ? { ...prev, widthMeters } : prev))
+          }
+          onRemoveGate={() => setGate(null)}
+        />
       </aside>
     </div>
   );

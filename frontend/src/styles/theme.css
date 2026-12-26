@@ -426,6 +426,95 @@ body,
   background: var(--danger-bg);
 }
 
+.gate-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 22px;
+  background: var(--text);
+  color: var(--yellow);
+  border: 2px solid var(--yellow);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.unit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.unit-group {
+  display: inline-flex;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.unit-pill {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.unit-pill + .unit-pill {
+  border-left: 1px solid var(--border);
+}
+
+.unit-pill.active {
+  background: var(--green);
+  color: #ffffff;
+}
+
+.gate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gate-width-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gate-width-input {
+  width: 64px;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 4px;
+}
+
+.btn-link-danger {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+}
+
 @media (max-width: 820px) {
   .app-shell {
     flex-direction: column;

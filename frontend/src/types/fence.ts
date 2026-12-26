@@ -22,3 +22,8 @@ export interface FenceResult {
   areaSqMeters: number;
   monotoneCalls: number;
 }
+
+export interface GatePlacement {
+  edgeIndex: number;
+  widthMeters: number;
+}

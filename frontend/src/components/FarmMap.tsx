@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { LatLng } from '../types/fence';
+import type { GatePlacement, LatLng } from '../types/fence';
 
 export interface FocusTarget {
   lat: number;
@@ -13,11 +13,13 @@ export interface FocusTarget {
 interface FarmMapProps {
   points: LatLng[];
   corners: LatLng[];
+  gate: GatePlacement | null;
   focusTarget: FocusTarget | null;
   mapTapEnabled: boolean;
   onMapTap: (point: LatLng) => void;
   onMovePoint: (index: number, nextPos: LatLng) => void;
   onDeletePoint: (index: number) => void;
+  onSelectGateEdge: (edgeIndex: number) => void;
 }
 
 const DEFAULT_CENTER: [number, number] = [17.385, 78.4867];
@@ -35,11 +37,13 @@ function createPointIcon(index: number): L.DivIcon {
 export function FarmMap({
   points,
   corners,
+  gate,
   focusTarget,
   mapTapEnabled,
   onMapTap,
   onMovePoint,
   onDeletePoint,
+  onSelectGateEdge,
 }: FarmMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -49,12 +53,14 @@ export function FarmMap({
   const onMapTapRef = useRef(onMapTap);
   const onMovePointRef = useRef(onMovePoint);
   const onDeletePointRef = useRef(onDeletePoint);
+  const onSelectGateEdgeRef = useRef(onSelectGateEdge);
   const mapTapEnabledRef = useRef(mapTapEnabled);
   const prevCountRef = useRef(0);
 
   onMapTapRef.current = onMapTap;
   onMovePointRef.current = onMovePoint;
   onDeletePointRef.current = onDeletePoint;
+  onSelectGateEdgeRef.current = onSelectGateEdge;
   mapTapEnabledRef.current = mapTapEnabled;
 
   useEffect(() => {
@@ -121,6 +127,26 @@ export function FarmMap({
       }).addTo(fenceLayer);
 
       corners.forEach((c, idx) => {
+        const nextCorner = corners[(idx + 1) % corners.length];
+
+        // Wide transparent hit line so farmers can tap an edge easily to place a gate.
+        const edgeHit = L.polyline(
+          [
+            [c.lat, c.lng],
+            [nextCorner.lat, nextCorner.lng],
+          ],
+          {
+            color: '#ffd400',
+            weight: 18,
+            opacity: 0.01,
+          },
+        ).addTo(fenceLayer);
+
+        edgeHit.on('click', (ev: L.LeafletMouseEvent) => {
+          L.DomEvent.stopPropagation(ev);
+          onSelectGateEdgeRef.current(idx);
+        });
+
         L.circleMarker([c.lat, c.lng], {
           radius: 7,
           color: '#1e1b16',
@@ -131,6 +157,20 @@ export function FarmMap({
           .bindTooltip(`Corner ${idx + 1}`, { direction: 'top' })
           .addTo(fenceLayer);
       });
+
+      if (gate && gate.edgeIndex >= 0 && gate.edgeIndex < corners.length) {
+        const a = corners[gate.edgeIndex];
+        const b = corners[(gate.edgeIndex + 1) % corners.length];
+        const midLat = (a.lat + b.lat) / 2;
+        const midLng = (a.lng + b.lng) / 2;
+        const gateIcon = L.divIcon({
+          className: 'gate-pin',
+          html: `<span>GATE</span>`,
+          iconSize: [46, 22],
+          iconAnchor: [23, 11],
+        });
+        L.marker([midLat, midLng], { icon: gateIcon, interactive: false }).addTo(fenceLayer);
+      }
     }
 
     points.forEach((p, idx) => {
@@ -181,7 +221,7 @@ export function FarmMap({
       }
     }
     prevCountRef.current = points.length;
-  }, [points, corners]);
+  }, [points, corners, gate]);
 
   useEffect(() => {
     const map = mapRef.current;

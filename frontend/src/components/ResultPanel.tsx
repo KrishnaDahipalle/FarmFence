@@ -1,14 +1,31 @@
-import type { FenceResult } from '../types/fence';
+import type { FenceResult, GatePlacement } from '../types/fence';
+import { formatArea, formatLength, type AreaUnit, type LengthUnit } from '../utils/units';
 
 interface ResultPanelProps {
   result: FenceResult | null;
   computing: boolean;
   error: string | null;
+  lengthUnit: LengthUnit;
+  areaUnit: AreaUnit;
+  gate: GatePlacement | null;
+  onChangeLengthUnit: (unit: LengthUnit) => void;
+  onChangeAreaUnit: (unit: AreaUnit) => void;
+  onChangeGateWidth: (widthMeters: number) => void;
+  onRemoveGate: () => void;
 }
 
-const SQ_METERS_PER_ACRE = 4046.86;
-
-export function ResultPanel({ result, computing, error }: ResultPanelProps) {
+export function ResultPanel({
+  result,
+  computing,
+  error,
+  lengthUnit,
+  areaUnit,
+  gate,
+  onChangeLengthUnit,
+  onChangeAreaUnit,
+  onChangeGateWidth,
+  onRemoveGate,
+}: ResultPanelProps) {
   if (error) {
     return (
       <section className="panel-section" aria-label="Fence result">
@@ -34,7 +51,8 @@ export function ResultPanel({ result, computing, error }: ResultPanelProps) {
       <section className="panel-section" aria-label="Fence result">
         <h2 className="section-heading">Fence result</h2>
         <div className="status-box">
-          Mark at least 3 distinct corners on the map, paste coordinates, or upload a CSV.
+          Mark at least 3 distinct corners on the map, paste coordinates, upload a CSV, or load the
+          sample farm.
         </div>
       </section>
     );
@@ -51,38 +69,106 @@ export function ResultPanel({ result, computing, error }: ResultPanelProps) {
     );
   }
 
-  const acres = result.areaSqMeters / SQ_METERS_PER_ACRE;
-  const guntas = (acres - Math.floor(acres)) * 40;
+  const cornerCount = result.cornersLatLng.length;
+  const gateEdgeLabel =
+    gate && gate.edgeIndex < cornerCount
+      ? `Side ${gate.edgeIndex + 1}→${((gate.edgeIndex + 1) % cornerCount) + 1}`
+      : null;
 
   return (
     <section className="panel-section" aria-label="Fence result">
       <h2 className="section-heading">Fence result</h2>
 
+      <div className="unit-bar">
+        <div className="unit-group" role="group" aria-label="Length unit">
+          <button
+            type="button"
+            className={`unit-pill ${lengthUnit === 'm' ? 'active' : ''}`}
+            onClick={() => onChangeLengthUnit('m')}
+          >
+            Metres
+          </button>
+          <button
+            type="button"
+            className={`unit-pill ${lengthUnit === 'ft' ? 'active' : ''}`}
+            onClick={() => onChangeLengthUnit('ft')}
+          >
+            Feet
+          </button>
+        </div>
+        <div className="unit-group" role="group" aria-label="Area unit">
+          <button
+            type="button"
+            className={`unit-pill ${areaUnit === 'ac_g' ? 'active' : ''}`}
+            onClick={() => onChangeAreaUnit('ac_g')}
+          >
+            Ac / Gunta
+          </button>
+          <button
+            type="button"
+            className={`unit-pill ${areaUnit === 'ha' ? 'active' : ''}`}
+            onClick={() => onChangeAreaUnit('ha')}
+          >
+            Hectares
+          </button>
+          <button
+            type="button"
+            className={`unit-pill ${areaUnit === 'sqm' ? 'active' : ''}`}
+            onClick={() => onChangeAreaUnit('sqm')}
+          >
+            m²
+          </button>
+        </div>
+      </div>
+
       <div className="metrics-grid">
         <div className="metric-card">
           <div className="metric-label">Fence length</div>
-          <div className="metric-value">{result.perimeterMeters.toFixed(1)} m</div>
-          <div className="metric-sub">{result.cornersLatLng.length} corners</div>
+          <div className="metric-value">{formatLength(result.perimeterMeters, lengthUnit)}</div>
+          <div className="metric-sub">{cornerCount} corners</div>
         </div>
         <div className="metric-card">
           <div className="metric-label">Enclosed area</div>
-          <div className="metric-value">
-            {Math.floor(acres)} ac {guntas.toFixed(1)} g
-          </div>
+          <div className="metric-value">{formatArea(result.areaSqMeters, areaUnit)}</div>
           <div className="metric-sub">{Math.round(result.areaSqMeters).toLocaleString()} m²</div>
         </div>
       </div>
 
       <div className="algo-box">
-        <div>
-          <strong>Boundary method:</strong> Monotone chain (O(n log n))
-        </div>
-        <div>Orientation tests: {result.monotoneCalls.toLocaleString()}</div>
+        {gateEdgeLabel && gate ? (
+          <div className="gate-row">
+            <div>
+              <strong>Gate:</strong> {gateEdgeLabel}
+            </div>
+            <label className="gate-width-label">
+              Width (m):
+              <input
+                type="number"
+                min={0.5}
+                max={20}
+                step={0.5}
+                className="gate-width-input"
+                value={gate.widthMeters}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  if (Number.isFinite(val) && val > 0) onChangeGateWidth(val);
+                }}
+              />
+            </label>
+            <button type="button" className="btn-link-danger" onClick={onRemoveGate}>
+              Remove gate
+            </button>
+          </div>
+        ) : (
+          <div>
+            <strong>Gate:</strong> Tap any yellow fence edge on the map to place a gate.
+          </div>
+        )}
       </div>
 
       <details>
         <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 14, marginBottom: 8 }}>
-          Corners in anticlockwise order ({result.cornersLatLng.length})
+          Corners in anticlockwise order ({cornerCount})
         </summary>
         <ol className="corners-list">
           {result.cornersLatLng.map((c, idx) => (
