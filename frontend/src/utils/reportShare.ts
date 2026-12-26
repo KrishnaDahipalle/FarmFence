@@ -53,7 +53,7 @@ export function buildWhatsAppText({
   return lines.join('\n');
 }
 
-function buildBoundarySvg(result: FenceResult): string {
+function buildBoundarySvg(result: FenceResult, gate: GatePlacement | null): string {
   const pts = result.corners2D;
   if (pts.length < 3) return '';
   const minX = Math.min(...pts.map((p) => p.x));
@@ -61,27 +61,49 @@ function buildBoundarySvg(result: FenceResult): string {
   const minY = Math.min(...pts.map((p) => p.y));
   const maxY = Math.max(...pts.map((p) => p.y));
   const span = Math.max(1, maxX - minX, maxY - minY);
-  const size = 220;
-  const pad = 20;
+  const size = 240;
+  const pad = 26;
   const scale = (size - pad * 2) / span;
 
-  const polyPts = pts
-    .map((p) => {
-      const sx = pad + (p.x - minX) * scale;
-      const sy = size - pad - (p.y - minY) * scale;
-      return `${sx.toFixed(1)},${sy.toFixed(1)}`;
-    })
-    .join(' ');
+  const toSvg = (p: { x: number; y: number }) => ({
+    x: pad + (p.x - minX) * scale,
+    y: size - pad - (p.y - minY) * scale,
+  });
+
+  const svgPts = pts.map(toSvg);
+  const polyPts = svgPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+  const cornerDots = svgPts
+    .map(
+      (p, i) =>
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffd400" stroke="#1e1b16" stroke-width="1.5" />` +
+        `<text x="${(p.x + 6).toFixed(1)}" y="${(p.y - 5).toFixed(1)}" font-size="10" font-weight="700" fill="#1e1b16">${i + 1}</text>`,
+    )
+    .join('');
+
+  let gateMarker = '';
+  if (gate && gate.edgeIndex >= 0 && gate.edgeIndex < svgPts.length) {
+    const a = svgPts[gate.edgeIndex];
+    const b = svgPts[(gate.edgeIndex + 1) % svgPts.length];
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    gateMarker = `
+      <rect x="${(mx - 20).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="40" height="18" rx="3" fill="#1e1b16" stroke="#ffd400" stroke-width="1.5" />
+      <text x="${mx.toFixed(1)}" y="${(my + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#ffd400">GATE</text>
+    `;
+  }
 
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="border:1px solid #cfc8b8;background:#f7f5ef;">
     <polygon points="${polyPts}" fill="#ffd40033" stroke="#1e5631" stroke-width="2.5" />
+    ${cornerDots}
+    ${gateMarker}
   </svg>`;
 }
 
 export function openPrintPdfReport(input: ReportInput): void {
   const { result, estimate, config, gate, lengthUnit, areaUnit } = input;
   const preset = FENCE_PRESETS[config.presetId];
-  const svg = buildBoundarySvg(result);
+  const svg = buildBoundarySvg(result, gate);
 
   const edgeRows = estimate.edges
     .map(
