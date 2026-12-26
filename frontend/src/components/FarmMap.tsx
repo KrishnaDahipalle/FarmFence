@@ -20,6 +20,7 @@ interface FarmMapProps {
   onMovePoint: (index: number, nextPos: LatLng) => void;
   onDeletePoint: (index: number) => void;
   onSelectGateEdge: (edgeIndex: number) => void;
+  onMapCenterChange?: (center: LatLng) => void;
 }
 
 const DEFAULT_CENTER: [number, number] = [17.385, 78.4867];
@@ -44,6 +45,7 @@ export function FarmMap({
   onMovePoint,
   onDeletePoint,
   onSelectGateEdge,
+  onMapCenterChange,
 }: FarmMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -54,6 +56,7 @@ export function FarmMap({
   const onMovePointRef = useRef(onMovePoint);
   const onDeletePointRef = useRef(onDeletePoint);
   const onSelectGateEdgeRef = useRef(onSelectGateEdge);
+  const onMapCenterChangeRef = useRef(onMapCenterChange);
   const mapTapEnabledRef = useRef(mapTapEnabled);
   const prevCountRef = useRef(0);
 
@@ -61,6 +64,7 @@ export function FarmMap({
   onMovePointRef.current = onMovePoint;
   onDeletePointRef.current = onDeletePoint;
   onSelectGateEdgeRef.current = onSelectGateEdge;
+  onMapCenterChangeRef.current = onMapCenterChange;
   mapTapEnabledRef.current = mapTapEnabled;
 
   useEffect(() => {
@@ -90,6 +94,14 @@ export function FarmMap({
       onMapTapRef.current({
         lat: Number(e.latlng.lat.toFixed(6)),
         lng: Number(e.latlng.lng.toFixed(6)),
+      });
+    });
+
+    map.on('moveend', () => {
+      const c = map.getCenter();
+      onMapCenterChangeRef.current?.({
+        lat: Number(c.lat.toFixed(6)),
+        lng: Number(c.lng.toFixed(6)),
       });
     });
 

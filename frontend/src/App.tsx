@@ -15,7 +15,7 @@ import {
   type FencePresetId,
 } from './utils/costCalculator';
 import { TRANSLATIONS, type Language } from './utils/i18n';
-import { SAMPLE_FARM_POINTS } from './utils/sampleFarm';
+import { createSampleFarmAround, DEFAULT_SAMPLE_CENTER } from './utils/sampleFarm';
 import { loadSavedFarms, saveFarmList, type SavedFarm } from './utils/savedFarms';
 import type { AreaUnit, LengthUnit } from './utils/units';
 
@@ -33,7 +33,9 @@ export function App() {
     redo,
   } = usePointHistory();
   const [mapTapEnabled, setMapTapEnabled] = useState(true);
+  const [loadingSample, setLoadingSample] = useState(false);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
+  const [mapCenter, setMapCenter] = useState<LatLng>(DEFAULT_SAMPLE_CENTER);
   const [lengthUnit, setLengthUnit] = useState<LengthUnit>('m');
   const [areaUnit, setAreaUnit] = useState<AreaUnit>('ac_g');
   const [gate, setGate] = useState<GatePlacement | null>(null);
@@ -90,7 +92,34 @@ export function App() {
   };
 
   const handleLoadSample = () => {
-    replacePoints(SAMPLE_FARM_POINTS);
+    if (points.length > 0 || loadingSample) return;
+
+    const fallbackCenter = focusTarget
+      ? { lat: focusTarget.lat, lng: focusTarget.lng }
+      : mapCenter;
+
+    if (!('geolocation' in navigator)) {
+      replacePoints(createSampleFarmAround(fallbackCenter));
+      return;
+    }
+
+    setLoadingSample(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        replacePoints(
+          createSampleFarmAround({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+          }),
+        );
+        setLoadingSample(false);
+      },
+      () => {
+        replacePoints(createSampleFarmAround(fallbackCenter));
+        setLoadingSample(false);
+      },
+      { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 },
+    );
   };
 
   const handleSelectLocation = (loc: { lat: number; lng: number; label: string }) => {
@@ -163,6 +192,7 @@ export function App() {
         onMovePoint={movePoint}
         onDeletePoint={deletePoint}
         onSelectGateEdge={handleSelectGateEdge}
+        onMapCenterChange={setMapCenter}
       />
       <aside className="side-sheet" aria-label="FarmFence planner controls">
         <header className="sheet-header">
@@ -201,6 +231,7 @@ export function App() {
           t={t}
           pointCount={points.length}
           mapTapEnabled={mapTapEnabled}
+          loadingSample={loadingSample}
           canUndo={canUndo}
           canRedo={canRedo}
           onSetMapTapEnabled={setMapTapEnabled}

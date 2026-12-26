@@ -9,6 +9,7 @@ interface PointInputPanelProps {
   t: Translations;
   pointCount: number;
   mapTapEnabled: boolean;
+  loadingSample: boolean;
   canUndo: boolean;
   canRedo: boolean;
   onSetMapTapEnabled: (enabled: boolean) => void;
@@ -23,6 +24,7 @@ export function PointInputPanel({
   t,
   pointCount,
   mapTapEnabled,
+  loadingSample,
   canUndo,
   canRedo,
   onSetMapTapEnabled,
@@ -117,8 +119,13 @@ export function PointInputPanel({
             >
               {mapTapEnabled ? t.pauseTap : t.markCorner}
             </button>
-            <button type="button" className="btn btn-primary" onClick={onLoadSample}>
-              {t.loadSample}
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={pointCount > 0 || loadingSample}
+              onClick={onLoadSample}
+            >
+              {loadingSample ? t.findingBtn : t.loadSample}
             </button>
           </div>
         </div>
