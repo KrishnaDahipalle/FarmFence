@@ -6,3 +6,4 @@ backend/dist/
 .env.*
 *.log
 .DS_Store
+FarmFence Project Brief.md
