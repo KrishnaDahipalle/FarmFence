@@ -37,7 +37,6 @@ export function buildWhatsAppText({
     `*Materials*`,
     `- Wire: ${Math.ceil(estimate.wireLengthMeters)} m (Rs. ${Math.round(estimate.wireCost).toLocaleString('en-IN')})`,
     `- Posts: ${estimate.totalPosts} total (${estimate.cornerPosts} corner + ${estimate.intermediatePosts} side${estimate.gatePosts > 0 ? ` + ${estimate.gatePosts} gate` : ''}) (Rs. ${Math.round(estimate.postsCost).toLocaleString('en-IN')})`,
-    `- Labour: Rs. ${Math.round(estimate.labourCost).toLocaleString('en-IN')}`,
     ...(estimate.gatePosts > 0
       ? [`- Gate: Rs. ${Math.round(estimate.gateCost).toLocaleString('en-IN')}`]
       : []),
@@ -125,7 +124,6 @@ export function openPrintPdfReport(input: ReportInput): void {
     <tr><th>Item</th><th>Quantity</th><th>Estimated Cost</th></tr>
     <tr><td>Wire (${config.rows} rows, ${config.wastagePercent}% wastage, ${SLOPE_ALLOWANCES[config.slopeId].label})</td><td>${Math.ceil(estimate.wireLengthMeters)} m</td><td>Rs. ${Math.round(estimate.wireCost).toLocaleString('en-IN')}</td></tr>
     <tr><td>Posts (${estimate.cornerPosts} corner + ${estimate.intermediatePosts} side${estimate.gatePosts > 0 ? ` + ${estimate.gatePosts} gate` : ''})</td><td>${estimate.totalPosts}</td><td>Rs. ${Math.round(estimate.postsCost).toLocaleString('en-IN')}</td></tr>
-    <tr><td>Labour</td><td>${Math.round(result.perimeterMeters - estimate.effectiveGateWidthMeters)} m</td><td>Rs. ${Math.round(estimate.labourCost).toLocaleString('en-IN')}</td></tr>
     ${estimate.gatePosts > 0 ? `<tr><td>Gate</td><td>1</td><td>Rs. ${Math.round(estimate.gateCost).toLocaleString('en-IN')}</td></tr>` : ''}
     <tr><th>Total</th><th></th><th>Rs. ${Math.round(estimate.totalCost).toLocaleString('en-IN')}</th></tr>
   </table>

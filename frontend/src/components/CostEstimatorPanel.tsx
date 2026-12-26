@@ -8,9 +8,11 @@ import {
   type SlopePresetId,
 } from '../utils/costCalculator';
 import { buildWhatsAppText, openPrintPdfReport } from '../utils/reportShare';
+import type { Translations } from '../utils/i18n';
 import { formatLength, type AreaUnit, type LengthUnit } from '../utils/units';
 
 interface CostEstimatorPanelProps {
+  t: Translations;
   result: FenceResult | null;
   config: CostConfig;
   estimate: CostEstimate | null;
@@ -26,6 +28,7 @@ function formatRupees(amount: number): string {
 }
 
 export function CostEstimatorPanel({
+  t,
   result,
   config,
   estimate,
@@ -38,11 +41,11 @@ export function CostEstimatorPanel({
   const hasGate = gate !== null;
   return (
     <section className="panel-section" aria-label="Material and cost estimator">
-      <h2 className="section-heading">Materials &amp; cost</h2>
+      <h2 className="section-heading">{t.materialsHeading}</h2>
 
       <div className="form-grid">
         <label className="field-label">
-          Fence type
+          {t.fenceType}
           <select
             className="field-input"
             value={config.presetId}
@@ -57,7 +60,7 @@ export function CostEstimatorPanel({
         </label>
 
         <label className="field-label">
-          Terrain / slope
+          {t.terrainSlope}
           <select
             className="field-input"
             value={config.slopeId}
@@ -72,7 +75,7 @@ export function CostEstimatorPanel({
         </label>
 
         <label className="field-label">
-          Wire rows
+          {t.wireRows}
           <input
             type="number"
             min={1}
@@ -84,7 +87,7 @@ export function CostEstimatorPanel({
         </label>
 
         <label className="field-label">
-          Post spacing (m)
+          {t.postSpacing}
           <input
             type="number"
             min={0.5}
@@ -99,7 +102,7 @@ export function CostEstimatorPanel({
         </label>
 
         <label className="field-label">
-          Wastage (%)
+          {t.wastage}
           <input
             type="number"
             min={0}
@@ -115,9 +118,9 @@ export function CostEstimatorPanel({
       </div>
 
       <div className="rates-header">
-        <span className="rates-title">Local shop rates</span>
+        <span className="rates-title">{t.localRates}</span>
         <span className={`rate-badge ${config.ratesEdited ? 'edited' : 'sample'}`}>
-          {config.ratesEdited ? 'Custom rates' : 'Sample rates — tap to edit'}
+          {config.ratesEdited ? t.customRatesBadge : t.sampleRatesBadge}
         </span>
       </div>
 
@@ -154,22 +157,6 @@ export function CostEstimatorPanel({
           />
         </label>
 
-        <label className="field-label">
-          Labour (₹ / m)
-          <input
-            type="number"
-            min={0}
-            className="field-input"
-            value={config.labourPricePerMeter}
-            onChange={(e) =>
-              onUpdateConfig({
-                labourPricePerMeter: Math.max(0, Number(e.target.value) || 0),
-                ratesEdited: true,
-              })
-            }
-          />
-        </label>
-
         {hasGate && (
           <label className="field-label">
             Gate (₹)
@@ -192,7 +179,7 @@ export function CostEstimatorPanel({
       {estimate && (
         <div className="cost-summary">
           <div className="metric-card total-cost-card">
-            <div className="metric-label">Estimated total cost</div>
+            <div className="metric-label">{t.estimatedTotal}</div>
             <div className="metric-value">{formatRupees(estimate.totalCost)}</div>
             <div className="metric-sub">
               {formatLength(estimate.wireLengthMeters, lengthUnit)} wire · {estimate.totalPosts}{' '}
@@ -212,10 +199,6 @@ export function CostEstimatorPanel({
                   {estimate.gatePosts > 0 ? ` + ${estimate.gatePosts} gate` : ''})
                 </td>
                 <td>{formatRupees(estimate.postsCost)}</td>
-              </tr>
-              <tr>
-                <td>Labour</td>
-                <td>{formatRupees(estimate.labourCost)}</td>
               </tr>
               {estimate.gatePosts > 0 && (
                 <tr>
@@ -270,7 +253,7 @@ export function CostEstimatorPanel({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Send on WhatsApp
+                {t.sendWhatsApp}
               </a>
               <button
                 type="button"
@@ -287,7 +270,7 @@ export function CostEstimatorPanel({
                   })
                 }
               >
-                Get PDF report
+                {t.getPdf}
               </button>
             </div>
           )}

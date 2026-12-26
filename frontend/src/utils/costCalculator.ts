@@ -10,7 +10,6 @@ export interface FencePreset {
   postSpacingMeters: number;
   wirePricePerMeter: number;
   postPriceEach: number;
-  labourPricePerMeter: number;
   gatePrice: number;
 }
 
@@ -22,7 +21,6 @@ export const FENCE_PRESETS: Record<FencePresetId, FencePreset> = {
     postSpacingMeters: 3,
     wirePricePerMeter: 14,
     postPriceEach: 280,
-    labourPricePerMeter: 35,
     gatePrice: 4500,
   },
   wild_boar_7: {
@@ -32,7 +30,6 @@ export const FENCE_PRESETS: Record<FencePresetId, FencePreset> = {
     postSpacingMeters: 2.5,
     wirePricePerMeter: 15,
     postPriceEach: 320,
-    labourPricePerMeter: 45,
     gatePrice: 5500,
   },
   chain_link: {
@@ -42,7 +39,6 @@ export const FENCE_PRESETS: Record<FencePresetId, FencePreset> = {
     postSpacingMeters: 2.5,
     wirePricePerMeter: 260,
     postPriceEach: 380,
-    labourPricePerMeter: 75,
     gatePrice: 6500,
   },
   solar_electric: {
@@ -52,7 +48,6 @@ export const FENCE_PRESETS: Record<FencePresetId, FencePreset> = {
     postSpacingMeters: 3.5,
     wirePricePerMeter: 18,
     postPriceEach: 260,
-    labourPricePerMeter: 40,
     gatePrice: 4500,
   },
 };
@@ -71,7 +66,6 @@ export interface CostConfig {
   slopeId: SlopePresetId;
   wirePricePerMeter: number;
   postPriceEach: number;
-  labourPricePerMeter: number;
   gatePrice: number;
   ratesEdited: boolean;
 }
@@ -94,7 +88,6 @@ export interface CostEstimate {
   totalPosts: number;
   wireCost: number;
   postsCost: number;
-  labourCost: number;
   gateCost: number;
   totalCost: number;
   edges: EdgeBreakdown[];
@@ -110,7 +103,6 @@ export function createDefaultCostConfig(presetId: FencePresetId = 'barbed_5'): C
     slopeId: 'flat',
     wirePricePerMeter: p.wirePricePerMeter,
     postPriceEach: p.postPriceEach,
-    labourPricePerMeter: p.labourPricePerMeter,
     gatePrice: p.gatePrice,
     ratesEdited: false,
   };
@@ -167,9 +159,8 @@ export function calculateCostEstimate(
 
   const wireCost = wireLengthMeters * Math.max(0, config.wirePricePerMeter);
   const postsCost = totalPosts * Math.max(0, config.postPriceEach);
-  const labourCost = netFenceMeters * Math.max(0, config.labourPricePerMeter);
   const gateCost = gatePosts > 0 ? Math.max(0, config.gatePrice) : 0;
-  const totalCost = wireCost + postsCost + labourCost + gateCost;
+  const totalCost = wireCost + postsCost + gateCost;
 
   return {
     perimeterMeters,
@@ -181,7 +172,6 @@ export function calculateCostEstimate(
     totalPosts,
     wireCost,
     postsCost,
-    labourCost,
     gateCost,
     totalCost,
     edges,

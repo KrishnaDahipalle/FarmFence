@@ -14,6 +14,7 @@ import {
   type CostConfig,
   type FencePresetId,
 } from './utils/costCalculator';
+import { TRANSLATIONS, type Language } from './utils/i18n';
 import { SAMPLE_FARM_POINTS } from './utils/sampleFarm';
 import { loadSavedFarms, saveFarmList, type SavedFarm } from './utils/savedFarms';
 import type { AreaUnit, LengthUnit } from './utils/units';
@@ -38,9 +39,20 @@ export function App() {
   const [gate, setGate] = useState<GatePlacement | null>(null);
   const [costConfig, setCostConfig] = useState<CostConfig>(() => createDefaultCostConfig('barbed_5'));
   const [savedFarms, setSavedFarms] = useState<SavedFarm[]>(() => loadSavedFarms());
+  const [lang, setLang] = useState<Language>(() => {
+    const saved = localStorage.getItem('farmfence_lang_v1');
+    return saved === 'te' || saved === 'hi' || saved === 'en' ? saved : 'en';
+  });
   const [result, setResult] = useState<FenceResult | null>(null);
   const [computing, setComputing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const t = TRANSLATIONS[lang];
+
+  const handleChangeLang = (nextLang: Language) => {
+    setLang(nextLang);
+    localStorage.setItem('farmfence_lang_v1', nextLang);
+  };
 
   useEffect(() => {
     if (points.length === 0) {
@@ -154,11 +166,39 @@ export function App() {
       />
       <aside className="side-sheet" aria-label="FarmFence planner controls">
         <header className="sheet-header">
-          <h1 className="sheet-title">FarmFence</h1>
-          <p className="sheet-subtitle">Farm boundary planner</p>
+          <div className="header-top">
+            <div>
+              <h1 className="sheet-title">FarmFence</h1>
+              <p className="sheet-subtitle">{t.appSubtitle}</p>
+            </div>
+            <div className="lang-group" role="group" aria-label="Language">
+              <button
+                type="button"
+                className={`lang-pill ${lang === 'en' ? 'active' : ''}`}
+                onClick={() => handleChangeLang('en')}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className={`lang-pill ${lang === 'te' ? 'active' : ''}`}
+                onClick={() => handleChangeLang('te')}
+              >
+                తెలుగు
+              </button>
+              <button
+                type="button"
+                className={`lang-pill ${lang === 'hi' ? 'active' : ''}`}
+                onClick={() => handleChangeLang('hi')}
+              >
+                हिन्दी
+              </button>
+            </div>
+          </div>
         </header>
-        <SearchLocationBar onSelectLocation={handleSelectLocation} />
+        <SearchLocationBar t={t} onSelectLocation={handleSelectLocation} />
         <PointInputPanel
+          t={t}
           pointCount={points.length}
           mapTapEnabled={mapTapEnabled}
           canUndo={canUndo}
@@ -171,6 +211,7 @@ export function App() {
           onClearPoints={clearPoints}
         />
         <ResultPanel
+          t={t}
           result={result}
           computing={computing}
           error={error}
@@ -185,6 +226,7 @@ export function App() {
           onRemoveGate={() => setGate(null)}
         />
         <CostEstimatorPanel
+          t={t}
           result={result}
           config={costConfig}
           estimate={costEstimate}
@@ -195,13 +237,12 @@ export function App() {
           onUpdateConfig={handleUpdateCostConfig}
         />
         <SavedFarmsPanel
+          t={t}
           points={points}
-          corners={corners}
           savedFarms={savedFarms}
           onSaveFarm={handleSaveFarm}
           onLoadFarm={handleLoadFarm}
           onDeleteFarm={handleDeleteFarm}
-          onImportPoints={addPoints}
         />
       </aside>
     </div>

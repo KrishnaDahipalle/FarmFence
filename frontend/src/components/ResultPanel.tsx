@@ -1,7 +1,9 @@
 import type { FenceResult, GatePlacement } from '../types/fence';
+import type { Translations } from '../utils/i18n';
 import { formatArea, formatLength, type AreaUnit, type LengthUnit } from '../utils/units';
 
 interface ResultPanelProps {
+  t: Translations;
   result: FenceResult | null;
   computing: boolean;
   error: string | null;
@@ -15,6 +17,7 @@ interface ResultPanelProps {
 }
 
 export function ResultPanel({
+  t,
   result,
   computing,
   error,
@@ -29,7 +32,7 @@ export function ResultPanel({
   if (error) {
     return (
       <section className="panel-section" aria-label="Fence result">
-        <h2 className="section-heading">Fence result</h2>
+        <h2 className="section-heading">{t.resultHeading}</h2>
         <div className="status-box error" role="alert">
           {error}
         </div>
@@ -40,7 +43,7 @@ export function ResultPanel({
   if (computing) {
     return (
       <section className="panel-section" aria-label="Fence result">
-        <h2 className="section-heading">Fence result</h2>
+        <h2 className="section-heading">{t.resultHeading}</h2>
         <div className="status-box">Calculating fence boundary...</div>
       </section>
     );
@@ -49,7 +52,7 @@ export function ResultPanel({
   if (!result) {
     return (
       <section className="panel-section" aria-label="Fence result">
-        <h2 className="section-heading">Fence result</h2>
+        <h2 className="section-heading">{t.resultHeading}</h2>
         <div className="status-box">
           Mark at least 3 distinct corners on the map, paste coordinates, upload a CSV, or load the
           sample farm.
@@ -61,7 +64,7 @@ export function ResultPanel({
   if (result.status !== 'ok') {
     return (
       <section className="panel-section" aria-label="Fence result">
-        <h2 className="section-heading">Fence result</h2>
+        <h2 className="section-heading">{t.resultHeading}</h2>
         <div className="status-box warn" role="status">
           {result.message}
         </div>
@@ -77,7 +80,7 @@ export function ResultPanel({
 
   return (
     <section className="panel-section" aria-label="Fence result">
-      <h2 className="section-heading">Fence result</h2>
+      <h2 className="section-heading">{t.resultHeading}</h2>
 
       <div className="unit-bar">
         <div className="unit-group" role="group" aria-label="Length unit">
@@ -123,12 +126,14 @@ export function ResultPanel({
 
       <div className="metrics-grid">
         <div className="metric-card">
-          <div className="metric-label">Fence length</div>
+          <div className="metric-label">{t.fenceLength}</div>
           <div className="metric-value">{formatLength(result.perimeterMeters, lengthUnit)}</div>
-          <div className="metric-sub">{cornerCount} corners</div>
+          <div className="metric-sub">
+            {cornerCount} {t.cornersLabel}
+          </div>
         </div>
         <div className="metric-card">
-          <div className="metric-label">Enclosed area</div>
+          <div className="metric-label">{t.enclosedArea}</div>
           <div className="metric-value">{formatArea(result.areaSqMeters, areaUnit)}</div>
           <div className="metric-sub">{Math.round(result.areaSqMeters).toLocaleString()} m²</div>
         </div>
@@ -156,12 +161,12 @@ export function ResultPanel({
               />
             </label>
             <button type="button" className="btn-link-danger" onClick={onRemoveGate}>
-              Remove gate
+              {t.removeGate}
             </button>
           </div>
         ) : (
           <div>
-            <strong>Gate:</strong> Tap any yellow fence edge on the map to place a gate.
+            <strong>Gate:</strong> {t.gateTapHint}
           </div>
         )}
       </div>
@@ -180,9 +185,7 @@ export function ResultPanel({
       </details>
 
       <div className="honesty-note">
-        <strong>Honesty note:</strong> FarmFence draws the shortest closed fence around the marked
-        points. It is not a land survey or a legal boundary. If the field bends inwards, the fence
-        cuts across the bend and may take in a neighbour’s land.
+        <strong>{t.honestyTitle}</strong> {t.honestyBody}
       </div>
     </section>
   );

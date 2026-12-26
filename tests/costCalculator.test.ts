@@ -20,7 +20,6 @@ describe('Stage 2 cost & per-edge post calculations', () => {
       slopeId: 'flat' as const,
       wirePricePerMeter: 10,
       postPriceEach: 200,
-      labourPricePerMeter: 20,
       gatePrice: 4000,
     };
 
@@ -36,12 +35,11 @@ describe('Stage 2 cost & per-edge post calculations', () => {
     expect(est.gatePosts).toBe(0);
     expect(est.totalPosts).toBe(40);
 
-    // Costs: wire=21000, posts=8000, labour=8000, gate=0 => total=37000
+    // Costs: wire=21000, posts=8000, gate=0 => total=29000
     expect(est.wireCost).toBeCloseTo(21000, 6);
     expect(est.postsCost).toBeCloseTo(8000, 6);
-    expect(est.labourCost).toBeCloseTo(8000, 6);
     expect(est.gateCost).toBe(0);
-    expect(est.totalCost).toBeCloseTo(37000, 6);
+    expect(est.totalCost).toBeCloseTo(29000, 6);
   });
 
   it('deducts gate width, adds 2 gate posts, and applies slope allowance', () => {
@@ -59,7 +57,6 @@ describe('Stage 2 cost & per-edge post calculations', () => {
       slopeId: 'gentle' as const, // +3%
       wirePricePerMeter: 10,
       postPriceEach: 100,
-      labourPricePerMeter: 10,
       gatePrice: 3000,
     };
 

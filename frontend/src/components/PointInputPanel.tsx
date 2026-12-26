@@ -1,10 +1,12 @@
 import { useState, type ChangeEvent } from 'react';
 import type { LatLng } from '../types/fence';
+import type { Translations } from '../utils/i18n';
 import { parseCoordinateText, parseCsvCoordinates } from '../utils/pointParser';
 
 type InputMode = 'map' | 'text' | 'csv';
 
 interface PointInputPanelProps {
+  t: Translations;
   pointCount: number;
   mapTapEnabled: boolean;
   canUndo: boolean;
@@ -18,6 +20,7 @@ interface PointInputPanelProps {
 }
 
 export function PointInputPanel({
+  t,
   pointCount,
   mapTapEnabled,
   canUndo,
@@ -66,7 +69,9 @@ export function PointInputPanel({
 
   return (
     <section className="panel-section" aria-label="Add boundary points">
-      <h2 className="section-heading">Add points ({pointCount} marked)</h2>
+      <h2 className="section-heading">
+        {t.addPointsHeading} ({pointCount})
+      </h2>
 
       <div className="input-tabs" role="tablist">
         <button
@@ -76,7 +81,7 @@ export function PointInputPanel({
           className={`tab-btn ${mode === 'map' ? 'active' : ''}`}
           onClick={() => handleModeChange('map')}
         >
-          Tap map
+          {t.tabMap}
         </button>
         <button
           type="button"
@@ -85,7 +90,7 @@ export function PointInputPanel({
           className={`tab-btn ${mode === 'text' ? 'active' : ''}`}
           onClick={() => handleModeChange('text')}
         >
-          Type / paste
+          {t.tabText}
         </button>
         <button
           type="button"
@@ -94,7 +99,7 @@ export function PointInputPanel({
           className={`tab-btn ${mode === 'csv' ? 'active' : ''}`}
           onClick={() => handleModeChange('csv')}
         >
-          Upload CSV
+          {t.tabCsv}
         </button>
       </div>
 
@@ -110,10 +115,10 @@ export function PointInputPanel({
               className="btn btn-secondary"
               onClick={() => onSetMapTapEnabled(!mapTapEnabled)}
             >
-              {mapTapEnabled ? 'Pause map tap' : 'Mark a corner'}
+              {mapTapEnabled ? t.pauseTap : t.markCorner}
             </button>
             <button type="button" className="btn btn-primary" onClick={onLoadSample}>
-              Load sample farm
+              {t.loadSample}
             </button>
           </div>
         </div>
@@ -160,10 +165,10 @@ export function PointInputPanel({
 
       <div className="button-row" style={{ marginTop: 10 }}>
         <button type="button" className="btn btn-secondary" disabled={!canUndo} onClick={onUndo}>
-          Undo
+          {t.undo}
         </button>
         <button type="button" className="btn btn-secondary" disabled={!canRedo} onClick={onRedo}>
-          Redo
+          {t.redo}
         </button>
         <button
           type="button"
@@ -171,7 +176,7 @@ export function PointInputPanel({
           disabled={pointCount === 0}
           onClick={onClearPoints}
         >
-          Clear points
+          {t.clearPoints}
         </button>
       </div>
 

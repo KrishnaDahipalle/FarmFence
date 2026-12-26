@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { searchLocation, type SearchLocationResult } from '../api/fenceApi';
+import type { Translations } from '../utils/i18n';
 
 interface SearchLocationBarProps {
+  t: Translations;
   onSelectLocation: (loc: { lat: number; lng: number; label: string }) => void;
 }
 
-export function SearchLocationBar({ onSelectLocation }: SearchLocationBarProps) {
+export function SearchLocationBar({ t, onSelectLocation }: SearchLocationBarProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchLocationResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -53,18 +55,18 @@ export function SearchLocationBar({ onSelectLocation }: SearchLocationBarProps) 
 
   return (
     <section className="panel-section" aria-label="Search place or coordinates">
-      <h2 className="section-heading">Go to place or coordinates</h2>
+      <h2 className="section-heading">{t.searchHeading}</h2>
       <form className="search-form" onSubmit={handleSubmit}>
         <input
           type="text"
           className="search-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Village, town, or 17.385, 78.486"
+          placeholder={t.searchPlaceholder}
           aria-label="Search place or coordinates"
         />
         <button type="submit" className="btn btn-primary" disabled={searching}>
-          {searching ? 'Finding...' : 'Find'}
+          {searching ? t.findingBtn : t.findBtn}
         </button>
       </form>
 
