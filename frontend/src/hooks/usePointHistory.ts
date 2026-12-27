@@ -57,6 +57,18 @@ export function usePointHistory(initial: LatLng[] = []) {
     [commit],
   );
 
+  const updatePointNote = useCallback(
+    (index: number, note: string) => {
+      const trimmed = note.trim();
+      commit((prev) =>
+        prev.map((p, i) =>
+          i === index ? { ...p, note: trimmed || undefined } : p,
+        ),
+      );
+    },
+    [commit],
+  );
+
   const clearPoints = useCallback(() => {
     commit((prev) => (prev.length === 0 ? prev : []));
   }, [commit]);
@@ -93,6 +105,7 @@ export function usePointHistory(initial: LatLng[] = []) {
     replacePoints,
     movePoint,
     deletePoint,
+    updatePointNote,
     clearPoints,
     undo,
     redo,

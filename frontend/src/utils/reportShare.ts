@@ -1,4 +1,4 @@
-import type { FenceResult, GatePlacement } from '../types/fence';
+import type { FenceResult, GatePlacement, LatLng } from '../types/fence';
 import {
   FENCE_PRESETS,
   SLOPE_ALLOWANCES,
@@ -12,6 +12,7 @@ interface ReportInput {
   estimate: CostEstimate;
   config: CostConfig;
   gate: GatePlacement | null;
+  points?: LatLng[];
   lengthUnit: LengthUnit;
   areaUnit: AreaUnit;
 }
@@ -21,11 +22,16 @@ export function buildWhatsAppText({
   estimate,
   config,
   gate,
+  points = [],
   lengthUnit,
   areaUnit,
 }: ReportInput): string {
   const preset = FENCE_PRESETS[config.presetId];
   const slope = SLOPE_ALLOWANCES[config.slopeId];
+  const notedPoints = points
+    .map((p, idx) => (p.note ? `- Point ${idx + 1}: ${p.note}` : null))
+    .filter((line): line is string => line !== null);
+
   const lines = [
     `*FarmFence Material List*`,
     `Fence type: ${preset.name} (${config.rows} rows)`,
@@ -46,6 +52,7 @@ export function buildWhatsAppText({
     ...estimate.edges.map(
       (e) => `- ${e.label}: ${formatLength(e.lengthMeters, lengthUnit)}, ${e.intermediatePosts} side posts${e.hasGate ? ' [Gate]' : ''}`,
     ),
+    ...(notedPoints.length > 0 ? [``, `*Landmarks:*`, ...notedPoints] : []),
     ``,
     `Note: Shortest closed fence around marked points; not a legal boundary survey.`,
   ];
@@ -101,9 +108,13 @@ function buildBoundarySvg(result: FenceResult, gate: GatePlacement | null): stri
 }
 
 export function openPrintPdfReport(input: ReportInput): void {
-  const { result, estimate, config, gate, lengthUnit, areaUnit } = input;
+  const { result, estimate, config, gate, points = [], lengthUnit, areaUnit } = input;
   const preset = FENCE_PRESETS[config.presetId];
   const svg = buildBoundarySvg(result, gate);
+
+  const notedPoints = points
+    .map((p, idx) => (p.note ? `<li><strong>Point ${idx + 1}:</strong> ${p.note}</li>` : null))
+    .filter((item): item is string => item !== null);
 
   const edgeRows = estimate.edges
     .map(
@@ -154,6 +165,7 @@ export function openPrintPdfReport(input: ReportInput): void {
     <tr><th>Side</th><th>Length</th><th>Side Posts</th></tr>
     ${edgeRows}
   </table>
+  ${notedPoints.length > 0 ? `<h3>Landmark Notes</h3><ul>${notedPoints.join('')}</ul>` : ''}
   <div class="note">
     <strong>Honesty note:</strong> FarmFence draws the shortest closed fence around the marked points. It is not a land survey or a legal boundary. If the field bends inwards, the fence cuts across the bend and may take in a neighbour's land.
   </div>

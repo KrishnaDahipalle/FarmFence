@@ -8,6 +8,7 @@ export interface LatLng {
   lat: number;
   lng: number;
   id?: string;
+  note?: string;
 }
 
 export type FenceStatus = 'ok' | 'too_few_points' | 'collinear';

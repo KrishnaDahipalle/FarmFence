@@ -419,6 +419,35 @@ body,
   border-left: 3px solid var(--green);
 }
 
+.pin-popup-note-row {
+  display: flex;
+  gap: 6px;
+}
+
+.pin-popup-note-input {
+  flex: 1 1 auto;
+  min-width: 120px;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+}
+
+.pin-popup-note-save {
+  min-height: 36px;
+  padding: 4px 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--green);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
 .pin-popup-delete {
   min-height: 40px;
   padding: 6px 12px;

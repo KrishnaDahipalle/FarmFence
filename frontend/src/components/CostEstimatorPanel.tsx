@@ -1,4 +1,4 @@
-import type { FenceResult, GatePlacement } from '../types/fence';
+import type { FenceResult, GatePlacement, LatLng } from '../types/fence';
 import {
   FENCE_PRESETS,
   SLOPE_ALLOWANCES,
@@ -14,6 +14,7 @@ import { formatLength, type AreaUnit, type LengthUnit } from '../utils/units';
 interface CostEstimatorPanelProps {
   t: Translations;
   result: FenceResult | null;
+  points: LatLng[];
   config: CostConfig;
   estimate: CostEstimate | null;
   gate: GatePlacement | null;
@@ -30,6 +31,7 @@ function formatRupees(amount: number): string {
 export function CostEstimatorPanel({
   t,
   result,
+  points,
   config,
   estimate,
   gate,
@@ -246,6 +248,7 @@ export function CostEstimatorPanel({
                     estimate,
                     config,
                     gate,
+                    points,
                     lengthUnit,
                     areaUnit,
                   }),
@@ -265,6 +268,7 @@ export function CostEstimatorPanel({
                     estimate,
                     config,
                     gate,
+                    points,
                     lengthUnit,
                     areaUnit,
                   })

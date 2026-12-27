@@ -22,6 +22,7 @@ interface FarmMapProps {
   onMapTap: (point: LatLng) => void;
   onMovePoint: (index: number, nextPos: LatLng) => void;
   onDeletePoint: (index: number) => void;
+  onUpdatePointNote: (index: number, note: string) => void;
   onSelectGateEdge: (edgeIndex: number) => void;
   onMapCenterChange?: (center: LatLng) => void;
 }
@@ -50,6 +51,7 @@ export function FarmMap({
   onMapTap,
   onMovePoint,
   onDeletePoint,
+  onUpdatePointNote,
   onSelectGateEdge,
   onMapCenterChange,
 }: FarmMapProps) {
@@ -61,6 +63,7 @@ export function FarmMap({
   const onMapTapRef = useRef(onMapTap);
   const onMovePointRef = useRef(onMovePoint);
   const onDeletePointRef = useRef(onDeletePoint);
+  const onUpdatePointNoteRef = useRef(onUpdatePointNote);
   const onSelectGateEdgeRef = useRef(onSelectGateEdge);
   const onMapCenterChangeRef = useRef(onMapCenterChange);
   const mapTapEnabledRef = useRef(mapTapEnabled);
@@ -69,6 +72,7 @@ export function FarmMap({
   onMapTapRef.current = onMapTap;
   onMovePointRef.current = onMovePoint;
   onDeletePointRef.current = onDeletePoint;
+  onUpdatePointNoteRef.current = onUpdatePointNote;
   onSelectGateEdgeRef.current = onSelectGateEdge;
   onMapCenterChangeRef.current = onMapCenterChange;
   mapTapEnabledRef.current = mapTapEnabled;
@@ -253,6 +257,25 @@ export function FarmMap({
         roleEl.textContent = role.reason;
         popupEl.appendChild(roleEl);
       }
+
+      const noteRow = document.createElement('div');
+      noteRow.className = 'pin-popup-note-row';
+      const noteInput = document.createElement('input');
+      noteInput.type = 'text';
+      noteInput.className = 'pin-popup-note-input';
+      noteInput.placeholder = 'Landmark note (e.g. Neem tree)';
+      noteInput.value = p.note ?? '';
+      const noteSaveBtn = document.createElement('button');
+      noteSaveBtn.type = 'button';
+      noteSaveBtn.className = 'pin-popup-note-save';
+      noteSaveBtn.textContent = 'Save note';
+      noteSaveBtn.addEventListener('click', () => {
+        onUpdatePointNoteRef.current(idx, noteInput.value);
+        map.closePopup();
+      });
+      noteRow.appendChild(noteInput);
+      noteRow.appendChild(noteSaveBtn);
+      popupEl.appendChild(noteRow);
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';

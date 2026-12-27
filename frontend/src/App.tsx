@@ -7,6 +7,7 @@ import { PointInputPanel } from './components/PointInputPanel';
 import { ResultPanel } from './components/ResultPanel';
 import { SavedFarmsPanel } from './components/SavedFarmsPanel';
 import { SearchLocationBar } from './components/SearchLocationBar';
+import { WalkFieldPanel } from './components/WalkFieldPanel';
 import { usePointHistory } from './hooks/usePointHistory';
 import type { FenceResult, GatePlacement, LatLng } from './types/fence';
 import {
@@ -29,6 +30,7 @@ export function App() {
     replacePoints,
     movePoint,
     deletePoint,
+    updatePointNote,
     clearPoints,
     undo,
     redo,
@@ -210,6 +212,7 @@ export function App() {
         onMapTap={handleMapTap}
         onMovePoint={movePoint}
         onDeletePoint={deletePoint}
+        onUpdatePointNote={updatePointNote}
         onSelectGateEdge={handleSelectGateEdge}
         onMapCenterChange={setMapCenter}
       />
@@ -246,6 +249,7 @@ export function App() {
           </div>
         </header>
         <SearchLocationBar t={t} onSelectLocation={handleSelectLocation} />
+        <WalkFieldPanel onDropGpsPoint={handleMapTap} />
         <PointInputPanel
           t={t}
           pointCount={points.length}
@@ -286,6 +290,7 @@ export function App() {
         <CostEstimatorPanel
           t={t}
           result={result}
+          points={points}
           config={costConfig}
           estimate={costEstimate}
           gate={gate}
