@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { computeFenceFromLatLng } from '../geometry/fence';
+import { traceMonotoneChainLatLng } from '../geometry/monotoneChainSteps';
 import type { LatLng } from '../geometry/types';
 
 function sendJson(res: ServerResponse, statusCode: number, data: unknown): void {
@@ -114,7 +115,9 @@ export async function handleApiRequest(
         return;
       }
       const result = computeFenceFromLatLng(body.points);
-      sendJson(res, 200, result);
+      const animationSteps =
+        result.status === 'ok' ? traceMonotoneChainLatLng(body.points) : [];
+      sendJson(res, 200, { ...result, animationSteps });
     } catch {
       sendJson(res, 400, { error: 'Invalid JSON request body.' });
     }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { calculateFence } from './api/fenceApi';
 import { CostEstimatorPanel } from './components/CostEstimatorPanel';
 import { FarmMap, type FocusTarget } from './components/FarmMap';
+import { FenceAnimationPanel } from './components/FenceAnimationPanel';
 import { PointInputPanel } from './components/PointInputPanel';
 import { ResultPanel } from './components/ResultPanel';
 import { SavedFarmsPanel } from './components/SavedFarmsPanel';
@@ -36,6 +37,7 @@ export function App() {
   const [loadingSample, setLoadingSample] = useState(false);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
   const [mapCenter, setMapCenter] = useState<LatLng>(DEFAULT_SAMPLE_CENTER);
+  const [animStepIndex, setAnimStepIndex] = useState<number | null>(null);
   const [lengthUnit, setLengthUnit] = useState<LengthUnit>('m');
   const [areaUnit, setAreaUnit] = useState<AreaUnit>('ac_g');
   const [gate, setGate] = useState<GatePlacement | null>(null);
@@ -177,6 +179,11 @@ export function App() {
   };
 
   const corners = result?.status === 'ok' ? result.cornersLatLng : [];
+  const animationSteps = result?.status === 'ok' ? result.animationSteps ?? [] : [];
+  const activeAnimationStep =
+    animStepIndex !== null && animStepIndex < animationSteps.length
+      ? animationSteps[animStepIndex]
+      : null;
   const costEstimate =
     result?.status === 'ok' ? calculateCostEstimate(result.corners2D, gate, costConfig) : null;
 
@@ -186,6 +193,7 @@ export function App() {
         points={points}
         corners={corners}
         gate={gate}
+        animationStep={activeAnimationStep}
         focusTarget={focusTarget}
         mapTapEnabled={mapTapEnabled}
         onMapTap={handleMapTap}
@@ -256,6 +264,14 @@ export function App() {
           }
           onRemoveGate={() => setGate(null)}
         />
+        {result?.status === 'ok' && (
+          <FenceAnimationPanel
+            steps={animationSteps}
+            distinctCount={result.distinctCount}
+            activeStepIndex={animStepIndex}
+            onStepIndexChange={setAnimStepIndex}
+          />
+        )}
         <CostEstimatorPanel
           t={t}
           result={result}

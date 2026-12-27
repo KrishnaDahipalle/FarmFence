@@ -12,6 +12,13 @@ export interface LatLng {
 
 export type FenceStatus = 'ok' | 'too_few_points' | 'collinear';
 
+export interface AnimationStep {
+  phase: 'lower' | 'upper' | 'done';
+  stack: LatLng[];
+  candidate?: LatLng;
+  note: string;
+}
+
 export interface FenceResult {
   status: FenceStatus;
   message?: string;
@@ -21,6 +28,7 @@ export interface FenceResult {
   perimeterMeters: number;
   areaSqMeters: number;
   monotoneCalls: number;
+  animationSteps?: AnimationStep[];
 }
 
 export interface GatePlacement {

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { GatePlacement, LatLng } from '../types/fence';
+import type { AnimationStep, GatePlacement, LatLng } from '../types/fence';
 
 export interface FocusTarget {
   lat: number;
@@ -14,6 +14,7 @@ interface FarmMapProps {
   points: LatLng[];
   corners: LatLng[];
   gate: GatePlacement | null;
+  animationStep: AnimationStep | null;
   focusTarget: FocusTarget | null;
   mapTapEnabled: boolean;
   onMapTap: (point: LatLng) => void;
@@ -39,6 +40,7 @@ export function FarmMap({
   points,
   corners,
   gate,
+  animationStep,
   focusTarget,
   mapTapEnabled,
   onMapTap,
@@ -128,7 +130,27 @@ export function FarmMap({
     pointsLayer.clearLayers();
     fenceLayer.clearLayers();
 
-    if (corners.length >= 3) {
+    if (animationStep && animationStep.stack.length >= 2) {
+      L.polyline(
+        animationStep.stack.map((p) => [p.lat, p.lng] as [number, number]),
+        {
+          color: '#ffd400',
+          weight: 5,
+          opacity: 1,
+          dashArray: animationStep.phase === 'done' ? undefined : '8 6',
+        },
+      ).addTo(fenceLayer);
+
+      if (animationStep.candidate) {
+        L.circleMarker([animationStep.candidate.lat, animationStep.candidate.lng], {
+          radius: 9,
+          color: '#1e1b16',
+          weight: 3,
+          fillColor: '#ffffff',
+          fillOpacity: 1,
+        }).addTo(fenceLayer);
+      }
+    } else if (corners.length >= 3) {
       const latLngs = corners.map((c) => [c.lat, c.lng] as [number, number]);
       L.polygon(latLngs, {
         color: '#ffd400',
@@ -233,7 +255,7 @@ export function FarmMap({
       }
     }
     prevCountRef.current = points.length;
-  }, [points, corners, gate]);
+  }, [points, corners, gate, animationStep]);
 
   useEffect(() => {
     const map = mapRef.current;
