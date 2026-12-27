@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import type { FenceResult, GatePlacement, LatLng } from '../types/fence';
 import {
+  calculateCostEstimate,
+  createDefaultCostConfig,
   FENCE_PRESETS,
   SLOPE_ALLOWANCES,
   type CostConfig,
@@ -40,7 +43,10 @@ export function CostEstimatorPanel({
   onSelectPreset,
   onUpdateConfig,
 }: CostEstimatorPanelProps) {
+  const [budgetText, setBudgetText] = useState('');
   const hasGate = gate !== null;
+  const budgetAmount = Number(budgetText);
+  const hasBudget = budgetText.trim().length > 0 && Number.isFinite(budgetAmount) && budgetAmount > 0;
   return (
     <section className="panel-section" aria-label="Material and cost estimator">
       <h2 className="section-heading">{t.materialsHeading}</h2>
@@ -115,6 +121,19 @@ export function CostEstimatorPanel({
             onChange={(e) =>
               onUpdateConfig({ wastagePercent: Math.max(0, Number(e.target.value) || 0) })
             }
+          />
+        </label>
+
+        <label className="field-label">
+          Budget limit (₹)
+          <input
+            type="number"
+            min={0}
+            step={1000}
+            className="field-input"
+            placeholder="Optional"
+            value={budgetText}
+            onChange={(e) => setBudgetText(e.target.value)}
           />
         </label>
       </div>
@@ -237,6 +256,44 @@ export function CostEstimatorPanel({
               </tbody>
             </table>
           </details>
+          {hasBudget && result && result.status === 'ok' && (
+            <div className="budget-box">
+              <div className="rates-title" style={{ marginBottom: 6 }}>
+                Fence types within {formatRupees(budgetAmount)}
+              </div>
+              <ul className="budget-list">
+                {Object.values(FENCE_PRESETS).map((preset) => {
+                  const presetCfg = {
+                    ...createDefaultCostConfig(preset.id),
+                    wastagePercent: config.wastagePercent,
+                    slopeId: config.slopeId,
+                  };
+                  const presetCost = calculateCostEstimate(
+                    result.corners2D,
+                    gate,
+                    presetCfg,
+                  ).totalCost;
+                  const fits = presetCost <= budgetAmount;
+                  return (
+                    <li key={preset.id} className="budget-item">
+                      <button
+                        type="button"
+                        className="budget-pick-btn"
+                        onClick={() => onSelectPreset(preset.id)}
+                      >
+                        <span>{preset.name}</span>
+                        <span>{formatRupees(presetCost)}</span>
+                      </button>
+                      <span className={`rate-badge ${fits ? 'edited' : 'sample'}`}>
+                        {fits ? 'Fits' : `+${formatRupees(presetCost - budgetAmount)}`}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
           {estimate && result && result.status === 'ok' && (
             <div className="button-row" style={{ marginTop: 12 }}>
               <a
