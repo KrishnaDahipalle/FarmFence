@@ -1,28 +1,82 @@
 # FarmFence
 
-Farm boundary planner with a separated **frontend** and **backend** structure.
+FarmFence is a farm boundary and fencing material planner built with a separated **frontend** (React, TypeScript, Leaflet) and **backend** (Node.js TypeScript HTTP API). Farmers and fencing contractors can mark field corners on satellite imagery or walk the boundary with GPS to get perimeter length, enclosed area in local Indian units, a material list, and an estimated cost.
+
+> **Boundary note:** FarmFence computes the shortest closed fence around the marked points using a convex hull. It is not a land survey or a legal boundary. If a field bends inwards, the fence cuts across the bend and may enclose neighbouring land.
 
 ## Project Structure
-- `frontend/` — Vite + React + TypeScript + Leaflet UI (`frontend/src/components`, `frontend/src/api`, `frontend/src/utils`, `frontend/src/styles`, `frontend/public/sw.js`)
-- `backend/` — Node + TypeScript HTTP API (`backend/src/server.ts`, `backend/src/routes`, `backend/src/geometry`)
-- `tests/` — Vitest unit tests for geometry, cost calculations, animation trace, inward bend detection, and point role classification
-- `scripts/` — Node benchmark script for Monotone chain
 
-## Features Implemented
-- **Boundary planning**: Tap satellite map, type/paste `lat, lng` or Google Maps links, upload CSV, or search places/coordinates (`GET /api/geocode`)
-- **Optimized geometry**: Hand-written **Monotone chain** ($O(n \log n)$) convex hull, local-metre projection, and shoelace area
-- **Point editing**: Drag markers, delete points, undo/redo, and location-aware sample farm
-- **Farmer tools**: Metres/feet and acres-guntas/hectares/m² units, clickable gate placement, 4 fence presets, terrain/slope allowance, editable material rates, per-edge post counts, saved farms (`localStorage`), WhatsApp list, printable PDF report (with corner numbers, gate badge, and landmark notes), and English/Telugu/Hindi languages
-- **Field & explainability tools**: Step-by-step Monotone chain animation (play/pause/step/reset), inward bend warning with walked-path overlay, point role inspector (corner / edge / inside), Walk my field GPS with accuracy display, landmark notes, budget comparison mode, and offline service worker + local calculator fallback
+```text
+FarmFence/
+├── backend/
+│   ├── src/
+│   │   ├── geometry/        # Pure Monotone chain, projection, inward bend, and point role logic
+│   │   ├── routes/          # HTTP route handlers (/api/health, /api/geocode, /api/fence)
+│   │   └── server.ts        # Node HTTP server (port 3001)
+│   ├── package.json
+│   └── tsconfig.json
+├── frontend/
+│   ├── public/sw.js         # Offline service worker cache
+│   ├── src/
+│   │   ├── api/             # Backend API client with offline local-geometry fallback
+│   │   ├── components/      # Map, search bar, point input, GPS walk, animation, cost, saved farms
+│   │   ├── hooks/           # Undo/redo point history
+│   │   ├── styles/          # High-contrast outdoor light theme (48 px touch targets)
+│   │   ├── types/           # Shared frontend TypeScript interfaces
+│   │   └── utils/           # Cost calculator, Indian units, i18n (EN/TE/HI), WhatsApp & PDF reports
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
+├── scripts/                 # Monotone chain Node benchmark runner and worker
+├── tests/                   # Vitest unit tests
+└── package.json
+```
 
-## How to run
+## Features
+
+- **Boundary input & search**: Tap the satellite map (Esri World Imagery), type or paste `lat, lng` coordinates or Google Maps links, upload a CSV, or search villages/towns via `/api/geocode`.
+- **Optimized convex hull**: Hand-written **Monotone chain** ($O(n \log n)$) with duplicate removal, collinear edge exclusion, local-metre tangent-plane projection, and shoelace area calculation.
+- **Interactive editing**: Drag corner markers, tap a pin to delete it or inspect why it is a corner / edge / interior point, undo/redo changes, or load a location-aware sample farm.
+- **Walk my field (GPS)**: Drop pins while walking with live accuracy readings, clear warnings for poor GPS signal or denied permissions, and optional landmark notes per pin.
+- **Animation & inward bend warning**: Step-by-step Monotone chain playback (Play, Pause, Step, Reset) for up to 200 points, plus an inward-bend overlay when points are walked in order without self-intersection.
+- **Materials, gate & budget planning**:
+  - Local units: metres / feet and acres-guntas / hectares / m².
+  - Clickable fence edges on the map to place, resize, or remove a gate.
+  - Four fence presets (5-strand barbed wire, 7-strand wild-boar, chain-link mesh, solar/electric) with editable Indian market sample rates, terrain/slope allowance (Flat 0%, Gentle +3%, Steep +7%), wastage %, and per-edge post counts.
+  - Optional budget limit comparison showing which fence types fit.
+- **Reports, languages & offline use**:
+  - Shareable WhatsApp material list and printable PDF report (with numbered corners, gate badge, and landmark notes).
+  - Saved farms persisted in `localStorage`.
+  - English, Telugu (`తెలుగు`), and Hindi (`हिन्दी`) interface tuned for 360 px mobile screens.
+  - Service worker caching and local geometry fallback so the calculator and saved farms work offline (with a notice when map imagery is unavailable).
+
+## API Endpoints
+
+- `GET /api/health` — Backend health check.
+- `GET /api/geocode?q=<place>` — Place search via OpenStreetMap Nominatim.
+- `POST /api/fence` — Accepts `{ points: LatLng[], walkingOrder?: boolean }` and returns corners, perimeter, area, animation steps, inward bend analysis, and point roles.
+
+## Getting Started
+
+### Prerequisites
+- Node.js 20+ and npm
+
+### Install & Run Locally
 ```bash
 npm install
+```
+
+Start the backend and frontend in separate terminals:
+```bash
 npm run dev:backend
 npm run dev:frontend
 ```
 
-## Tests and benchmark
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:3001`
+
+### Tests, Build & Benchmark
 ```bash
 npm test
 npm run build
