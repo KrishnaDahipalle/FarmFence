@@ -34,6 +34,7 @@ export function App() {
     redo,
   } = usePointHistory();
   const [mapTapEnabled, setMapTapEnabled] = useState(true);
+  const [walkingOrder, setWalkingOrder] = useState(true);
   const [loadingSample, setLoadingSample] = useState(false);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
   const [mapCenter, setMapCenter] = useState<LatLng>(DEFAULT_SAMPLE_CENTER);
@@ -70,7 +71,7 @@ export function App() {
     setComputing(true);
     setError(null);
 
-    calculateFence(points, controller.signal)
+    calculateFence(points, walkingOrder, controller.signal)
       .then((data) => {
         setResult(data);
         setGate((prev) =>
@@ -87,14 +88,21 @@ export function App() {
     return () => {
       controller.abort();
     };
-  }, [points]);
+  }, [points, walkingOrder]);
 
   const handleMapTap = (pt: LatLng) => {
+    setWalkingOrder(true);
     addPoints([pt]);
+  };
+
+  const handleAddBulkPoints = (pts: LatLng[]) => {
+    setWalkingOrder(false);
+    addPoints(pts);
   };
 
   const handleLoadSample = () => {
     if (points.length > 0 || loadingSample) return;
+    setWalkingOrder(false);
 
     const fallbackCenter = focusTarget
       ? { lat: focusTarget.lat, lng: focusTarget.lng }
@@ -194,6 +202,7 @@ export function App() {
         corners={corners}
         gate={gate}
         animationStep={activeAnimationStep}
+        showWalkedPath={Boolean(result?.inwardBend?.applicable && result.inwardBend.hasInwardBend)}
         focusTarget={focusTarget}
         mapTapEnabled={mapTapEnabled}
         onMapTap={handleMapTap}
@@ -243,7 +252,7 @@ export function App() {
           canUndo={canUndo}
           canRedo={canRedo}
           onSetMapTapEnabled={setMapTapEnabled}
-          onAddPoints={addPoints}
+          onAddPoints={handleAddBulkPoints}
           onLoadSample={handleLoadSample}
           onUndo={undo}
           onRedo={redo}

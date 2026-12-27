@@ -15,6 +15,7 @@ interface FarmMapProps {
   corners: LatLng[];
   gate: GatePlacement | null;
   animationStep: AnimationStep | null;
+  showWalkedPath: boolean;
   focusTarget: FocusTarget | null;
   mapTapEnabled: boolean;
   onMapTap: (point: LatLng) => void;
@@ -41,6 +42,7 @@ export function FarmMap({
   corners,
   gate,
   animationStep,
+  showWalkedPath,
   focusTarget,
   mapTapEnabled,
   onMapTap,
@@ -151,6 +153,19 @@ export function FarmMap({
         }).addTo(fenceLayer);
       }
     } else if (corners.length >= 3) {
+      if (showWalkedPath && points.length >= 3) {
+        L.polygon(
+          points.map((p) => [p.lat, p.lng] as [number, number]),
+          {
+            color: '#b45309',
+            weight: 3,
+            dashArray: '6 6',
+            fillColor: '#b45309',
+            fillOpacity: 0.12,
+          },
+        ).addTo(fenceLayer);
+      }
+
       const latLngs = corners.map((c) => [c.lat, c.lng] as [number, number]);
       L.polygon(latLngs, {
         color: '#ffd400',
@@ -255,7 +270,7 @@ export function FarmMap({
       }
     }
     prevCountRef.current = points.length;
-  }, [points, corners, gate, animationStep]);
+  }, [points, corners, gate, animationStep, showWalkedPath]);
 
   useEffect(() => {
     const map = mapRef.current;

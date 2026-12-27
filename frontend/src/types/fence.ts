@@ -19,6 +19,13 @@ export interface AnimationStep {
   note: string;
 }
 
+export interface InwardBendInfo {
+  applicable: boolean;
+  hasInwardBend: boolean;
+  walkedAreaSqMeters: number;
+  extraAreaSqMeters: number;
+}
+
 export interface FenceResult {
   status: FenceStatus;
   message?: string;
@@ -29,6 +36,7 @@ export interface FenceResult {
   areaSqMeters: number;
   monotoneCalls: number;
   animationSteps?: AnimationStep[];
+  inwardBend?: InwardBendInfo;
 }
 
 export interface GatePlacement {

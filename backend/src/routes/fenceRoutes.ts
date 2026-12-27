@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { computeFenceFromLatLng } from '../geometry/fence';
+import { analyzeInwardBend } from '../geometry/inwardBend';
 import { traceMonotoneChainLatLng } from '../geometry/monotoneChainSteps';
+import { latLngToLocalMeters } from '../geometry/projection';
 import type { LatLng } from '../geometry/types';
 
 function sendJson(res: ServerResponse, statusCode: number, data: unknown): void {
@@ -109,15 +111,24 @@ export async function handleApiRequest(
 
   if (method === 'POST' && pathname === '/api/fence') {
     try {
-      const body = (await readJsonBody(req)) as { points?: unknown };
+      const body = (await readJsonBody(req)) as { points?: unknown; walkingOrder?: unknown };
       if (!isValidLatLngArray(body.points)) {
         sendJson(res, 400, { error: 'Invalid request: "points" must be an array of { lat, lng }.' });
         return;
       }
+      const walkingOrder = body.walkingOrder === true;
       const result = computeFenceFromLatLng(body.points);
       const animationSteps =
         result.status === 'ok' ? traceMonotoneChainLatLng(body.points) : [];
-      sendJson(res, 200, { ...result, animationSteps });
+      const inwardBend =
+        result.status === 'ok'
+          ? analyzeInwardBend(
+              latLngToLocalMeters(body.points).points2D,
+              result.areaSqMeters,
+              walkingOrder,
+            )
+          : undefined;
+      sendJson(res, 200, { ...result, animationSteps, inwardBend });
     } catch {
       sendJson(res, 400, { error: 'Invalid JSON request body.' });
     }

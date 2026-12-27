@@ -10,12 +10,13 @@ export interface SearchLocationResult {
 
 export async function calculateFence(
   points: readonly LatLng[],
+  walkingOrder = false,
   signal?: AbortSignal,
 ): Promise<FenceResult> {
   const response = await fetch('/api/fence', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ points }),
+    body: JSON.stringify({ points, walkingOrder }),
     signal,
   });
 

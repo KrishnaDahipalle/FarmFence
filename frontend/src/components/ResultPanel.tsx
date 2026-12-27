@@ -139,6 +139,15 @@ export function ResultPanel({
         </div>
       </div>
 
+      {result.inwardBend?.applicable && result.inwardBend.hasInwardBend && (
+        <div className="status-box warn" role="status">
+          <strong>Inward bend detected:</strong> The shortest fence encloses{' '}
+          <strong>{formatArea(result.inwardBend.extraAreaSqMeters, areaUnit)}</strong> (
+          {Math.round(result.inwardBend.extraAreaSqMeters).toLocaleString()} m²) more than your
+          walked path (dashed orange line).
+        </div>
+      )}
+
       <div className="algo-box">
         {gateEdgeLabel && gate ? (
           <div className="gate-row">
