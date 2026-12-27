@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeInwardBend, isSimpleClosedPath } from '../backend/src/geometry/inwardBend';
 import { traceMonotoneChain2D } from '../backend/src/geometry/monotoneChainSteps';
+import { classifyAllPoints2D } from '../backend/src/geometry/pointRole';
 
 describe('Stage 3 fence animation trace', () => {
   it('produces step-by-step monotone chain trace ending in closed hull', () => {
@@ -68,5 +69,25 @@ describe('Stage 3 inward bend warning', () => {
     expect(isSimpleClosedPath(bowtie)).toBe(false);
     const analysis = analyzeInwardBend(bowtie, 100, true);
     expect(analysis.applicable).toBe(false);
+  });
+});
+
+describe('Stage 3 why-not-a-corner classifier', () => {
+  it('classifies corner, on_edge, and inside points accurately', () => {
+    const corners = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+      { x: 0, y: 10 },
+    ];
+    const pts = [
+      { x: 0, y: 0 },
+      { x: 5, y: 0 },
+      { x: 5, y: 5 },
+    ];
+    const roles = classifyAllPoints2D(pts, corners);
+    expect(roles[0].kind).toBe('corner');
+    expect(roles[1].kind).toBe('on_edge');
+    expect(roles[2].kind).toBe('inside');
   });
 });

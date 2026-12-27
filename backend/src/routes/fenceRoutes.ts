@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { computeFenceFromLatLng } from '../geometry/fence';
 import { analyzeInwardBend } from '../geometry/inwardBend';
 import { traceMonotoneChainLatLng } from '../geometry/monotoneChainSteps';
+import { classifyAllPoints2D } from '../geometry/pointRole';
 import { latLngToLocalMeters } from '../geometry/projection';
 import type { LatLng } from '../geometry/types';
 
@@ -120,15 +121,14 @@ export async function handleApiRequest(
       const result = computeFenceFromLatLng(body.points);
       const animationSteps =
         result.status === 'ok' ? traceMonotoneChainLatLng(body.points) : [];
+      const points2D = result.status === 'ok' ? latLngToLocalMeters(body.points).points2D : [];
       const inwardBend =
         result.status === 'ok'
-          ? analyzeInwardBend(
-              latLngToLocalMeters(body.points).points2D,
-              result.areaSqMeters,
-              walkingOrder,
-            )
+          ? analyzeInwardBend(points2D, result.areaSqMeters, walkingOrder)
           : undefined;
-      sendJson(res, 200, { ...result, animationSteps, inwardBend });
+      const pointRoles =
+        result.status === 'ok' ? classifyAllPoints2D(points2D, result.corners2D) : [];
+      sendJson(res, 200, { ...result, animationSteps, inwardBend, pointRoles });
     } catch {
       sendJson(res, 400, { error: 'Invalid JSON request body.' });
     }

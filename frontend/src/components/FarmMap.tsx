@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { AnimationStep, GatePlacement, LatLng } from '../types/fence';
+import type { AnimationStep, GatePlacement, LatLng, PointRole } from '../types/fence';
 
 export interface FocusTarget {
   lat: number;
@@ -12,6 +12,7 @@ export interface FocusTarget {
 
 interface FarmMapProps {
   points: LatLng[];
+  pointRoles: PointRole[];
   corners: LatLng[];
   gate: GatePlacement | null;
   animationStep: AnimationStep | null;
@@ -39,6 +40,7 @@ function createPointIcon(index: number): L.DivIcon {
 
 export function FarmMap({
   points,
+  pointRoles,
   corners,
   gate,
   animationStep,
@@ -244,6 +246,14 @@ export function FarmMap({
       coordsEl.textContent = `Point ${idx + 1}: ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;
       popupEl.appendChild(coordsEl);
 
+      const role = pointRoles[idx];
+      if (role) {
+        const roleEl = document.createElement('div');
+        roleEl.className = 'pin-popup-role';
+        roleEl.textContent = role.reason;
+        popupEl.appendChild(roleEl);
+      }
+
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'pin-popup-delete';
@@ -270,7 +280,7 @@ export function FarmMap({
       }
     }
     prevCountRef.current = points.length;
-  }, [points, corners, gate, animationStep, showWalkedPath]);
+  }, [points, pointRoles, corners, gate, animationStep, showWalkedPath]);
 
   useEffect(() => {
     const map = mapRef.current;

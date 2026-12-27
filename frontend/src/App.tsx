@@ -187,6 +187,7 @@ export function App() {
   };
 
   const corners = result?.status === 'ok' ? result.cornersLatLng : [];
+  const pointRoles = result?.status === 'ok' ? result.pointRoles ?? [] : [];
   const animationSteps = result?.status === 'ok' ? result.animationSteps ?? [] : [];
   const activeAnimationStep =
     animStepIndex !== null && animStepIndex < animationSteps.length
@@ -199,6 +200,7 @@ export function App() {
     <div className="app-shell">
       <FarmMap
         points={points}
+        pointRoles={pointRoles}
         corners={corners}
         gate={gate}
         animationStep={activeAnimationStep}

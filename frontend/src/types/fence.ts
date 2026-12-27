@@ -26,6 +26,11 @@ export interface InwardBendInfo {
   extraAreaSqMeters: number;
 }
 
+export interface PointRole {
+  kind: 'corner' | 'on_edge' | 'inside';
+  reason: string;
+}
+
 export interface FenceResult {
   status: FenceStatus;
   message?: string;
@@ -37,6 +42,7 @@ export interface FenceResult {
   monotoneCalls: number;
   animationSteps?: AnimationStep[];
   inwardBend?: InwardBendInfo;
+  pointRoles?: PointRole[];
 }
 
 export interface GatePlacement {
