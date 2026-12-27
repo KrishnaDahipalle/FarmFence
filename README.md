@@ -4,6 +4,20 @@ FarmFence is a farm boundary and fencing material planner built with a separated
 
 > **Boundary note:** FarmFence computes the shortest closed fence around the marked points using a convex hull. It is not a land survey or a legal boundary. If a field bends inwards, the fence cuts across the bend and may enclose neighbouring land.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  User["Farmer / Contractor (Mobile or Desktop)"] --> UI["Frontend: React + TypeScript + Leaflet"]
+  UI -->|"GPS / Map Tap / CSV / Search"| API["API Client (fenceApi.ts)"]
+  API -->|"Online: POST /api/fence & GET /api/geocode"| Backend["Backend: Node HTTP Server (:3001)"]
+  Backend --> Geo["Geometry Engine (Monotone Chain, Projection, Inward Bend, Point Role)"]
+  Backend -->|"Place Lookup"| Nominatim["OpenStreetMap Nominatim"]
+  API -->|"Offline Fallback"| Geo
+  UI -->|"Static Cache"| SW["Service Worker (sw.js)"]
+  UI -->|"Saved Farms & Language"| LS["Browser localStorage"]
+```
+
 ## Project Structure
 
 ```text
@@ -82,3 +96,7 @@ npm test
 npm run build
 npm run benchmark
 ```
+
+---
+
+**Krishna Dahipalle**
