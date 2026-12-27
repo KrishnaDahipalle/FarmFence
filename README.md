@@ -4,6 +4,17 @@ FarmFence is a farm boundary and fencing material planner built with a separated
 
 > **Boundary note:** FarmFence computes the shortest closed fence around the marked points using a convex hull. It is not a land survey or a legal boundary. If a field bends inwards, the fence cuts across the bend and may enclose neighbouring land.
 
+## Screenshots
+
+### Desktop View — Satellite Map & Fence Boundary
+![Desktop View](docs/screenshots/desktop-map.png)
+
+### Materials, Cost Breakdown & Budget Mode
+![Materials and Budget Mode](docs/screenshots/budget-estimator.png)
+
+### Mobile View (375 px)
+![Mobile View](docs/screenshots/mobile-view.png)
+
 ## Architecture
 
 ```mermaid
