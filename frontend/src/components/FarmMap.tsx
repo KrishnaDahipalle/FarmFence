@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { AnimationStep, GatePlacement, LatLng, PointRole } from '../types/fence';
@@ -57,6 +57,7 @@ export function FarmMap({
 }: FarmMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const [tilesUnavailable, setTilesUnavailable] = useState(!navigator.onLine);
   const pointsLayerRef = useRef<L.LayerGroup | null>(null);
   const fenceLayerRef = useRef<L.LayerGroup | null>(null);
   const focusLayerRef = useRef<L.LayerGroup | null>(null);
@@ -86,7 +87,7 @@ export function FarmMap({
       zoomControl: true,
     });
 
-    L.tileLayer(
+    const tileLayer = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       {
         attribution:
@@ -94,6 +95,14 @@ export function FarmMap({
         maxZoom: 20,
       },
     ).addTo(map);
+
+    tileLayer.on('tileerror', () => setTilesUnavailable(true));
+    tileLayer.on('tileload', () => setTilesUnavailable(false));
+
+    const handleOnline = () => setTilesUnavailable(false);
+    const handleOffline = () => setTilesUnavailable(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
 
     const fenceLayer = L.layerGroup().addTo(map);
     const pointsLayer = L.layerGroup().addTo(map);
@@ -121,6 +130,8 @@ export function FarmMap({
     focusLayerRef.current = focusLayer;
 
     return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
       map.remove();
       mapRef.current = null;
       fenceLayerRef.current = null;
@@ -329,9 +340,11 @@ export function FarmMap({
   return (
     <div className="map-area">
       <div className="map-banner">
-        {mapTapEnabled
-          ? 'Tap the satellite map to mark a corner'
-          : 'Map tap paused — switch to Map Tap to mark corners'}
+        {tilesUnavailable
+          ? 'Map imagery unavailable offline — calculator & saved farms still work'
+          : mapTapEnabled
+            ? 'Tap the satellite map to mark a corner'
+            : 'Map tap paused — switch to Map Tap to mark corners'}
       </div>
       <div ref={containerRef} className="map-container" aria-label="Satellite farm map" />
     </div>
